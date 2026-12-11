@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "store_name": "VeloraCart",
+  "agent_name": "Tara",
+  "tone": "professional_gentle",
+  "supported_languages": ["en", "ta", "hi"],
+  "silence_policy": {
+    "prompt_after_seconds": 8,
+    "max_retries": 2,
+    "disconnect_after_seconds": 24
+  },
+  "asr_retry_policy": {
+    "max_unclear_turns": 3
+  },
+  "products": {
+    "electronics": {
+      "label": "Smartphones & Laptops",
+      "min_budget_inr": 10000,
+      "high_value_inr": 45000,
+      "delivery_eta": "Express 24-Hour Delivery",
+      "promo_code": "TECH10",
+      "discount_pct": 10
+    },
+    "appliances": {
+      "label": "Smart Home Appliances",
+      "min_budget_inr": 12000,
+      "high_value_inr": 35000,
+      "delivery_eta": "Free Installation in 48h",
+      "promo_code": "HOME12",
+      "discount_pct": 12
+    },
+    "fashion": {
+      "label": "Fashion & Footwear",
+      "min_budget_inr": 1500,
+      "high_value_inr": 8000,
+      "delivery_eta": "Same-Day Style Dispatch",
+      "promo_code": "STYLE15",
+      "discount_pct": 15
+    },
+    "beauty": {
+      "label": "Beauty & Wellness",
+      "min_budget_inr": 1000,
+      "high_value_inr": 5000,
+      "delivery_eta": "Next-Day Care Box",
+      "promo_code": "GLOW15",
+      "discount_pct": 15
+    },
+    "furniture": {
+      "label": "Workspace & Furniture",
+      "min_budget_inr": 6000,
+      "high_value_inr": 25000,
+      "delivery_eta": "Scheduled Assembly Delivery",
+      "promo_code": "DESK10",
+      "discount_pct": 10
+    },
+    "order_support": {
+      "label": "Warranty & Exchange Upgrade",
+      "min_budget_inr": 500,
+      "high_value_inr": 5000,
+      "delivery_eta": "Instant Digital Care Pass",
+      "promo_code": "CARE20",
+      "discount_pct": 20
+    }
+  },
+  "scoring": {
+    "weights": {
+      "has_name": 10,
+      "has_requirement": 20,
+      "meets_min_budget": 25,
+      "high_value_bonus": 15,
+      "has_callback_time": 10,
+      "interest_high": 20,
+      "interest_medium": 10,
+      "interest_low": 0,
+      "interest_not_interested": -50
+    },
+    "thresholds": {
+      "hot_qualified": 75,
+      "warm_follow_up": 45,
+      "cold_nurture": 20
+    }
+  }
+}

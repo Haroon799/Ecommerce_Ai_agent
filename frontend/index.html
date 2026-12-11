@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeloraCart — Multilingual E-Commerce AI Voice Concierge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">VC</div>
+        <div>
+          <h1>VeloraCart AI</h1>
+          <p>Multilingual Voice Shopping &amp; Cart Recovery • English • தமிழ் • हिन्दी</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="simulator">Voice Concierge</button>
+        <button class="tab-btn" data-tab="dashboard">Call Analytics</button>
+        <button class="tab-btn" data-tab="scenarios">18 Test Scenarios</button>
+        <button class="tab-btn" data-tab="rules">Qualification Rules</button>
+        <button class="tab-btn" data-tab="architecture">Architecture &amp; Export</button>
+      </nav>
+      <div class="topbar-status">
+        <span class="pill pill-live" id="server-health-pill">● Engine Ready</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: VOICE SIMULATOR -->
+      <section id="tab-simulator" class="tab-panel active">
+        <div class="sim-grid">
+          <div class="card call-controls-card">
+            <div class="card-header">
+              <h2>Shopping Call Controls</h2>
+              <span class="badge" id="call-status-badge">Idle</span>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                <span>Call Direction</span>
+                <select id="sim-direction">
+                  <option value="inbound">Inbound (Shopper Calls Store)</option>
+                  <option value="outbound">Outbound (Abandoned-Cart Recovery)</option>
+                </select>
+              </label>
+              <label>
+                <span>Starting Language</span>
+                <select id="sim-language">
+                  <option value="en">English (en-IN)</option>
+                  <option value="ta">Tamil — தமிழ் (ta-IN)</option>
+                  <option value="hi">Hindi — हिन्दी (hi-IN)</option>
+                </select>
+              </label>
+              <label>
+                <span>Shopper Phone (Cross-Call Wishlist Memory)</span>
+                <input id="sim-phone" type="text" value="+91-9840556677" />
+              </label>
+              <label class="checkbox-row">
+                <input id="sim-consent" type="checkbox" checked />
+                <span>Permitted Audio Sample Recording</span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-start-call">Start Voice Call</button>
+              <button class="btn btn-danger" id="btn-end-call" disabled>End Call</button>
+              <button class="btn btn-ghost" id="btn-copy-link" disabled>Copy Share Link</button>
+              <button class="btn btn-demo" id="btn-auto-demo" title="Runs a full successful multilingual shopping call + failed silence call">🎬 Auto-Play Demo</button>
+            </div>
+
+            <div class="voice-meter-box">
+              <div class="waveform-strip" id="voice-waveform" aria-hidden="true"></div>
+              <div class="voice-controls">
+                <button class="btn btn-accent" id="btn-mic-toggle" disabled>🎙️ Hold / Click to Speak</button>
+                <button class="btn btn-warning" id="btn-interrupt" disabled>✋ Interrupt Tara (Barge-In)</button>
+                <button class="btn btn-ghost" id="btn-silence" disabled>⏳ Simulate 8s Silence</button>
+              </div>
+              <div class="meter-meta">
+                <span>Voice Locale: <strong id="active-lang-label">English (en-IN)</strong></span>
+                <span>Silence Timer: <strong id="silence-timer-label">0s / 8s</strong></span>
+                <label class="inline-check"><input type="checkbox" id="auto-tts" checked /> Auto-Speak TTS</label>
+                <label class="inline-check"><input type="checkbox" id="auto-silence" /> Live Silence Watch</label>
+              </div>
+            </div>
+
+            <div class="quick-chips">
+              <span class="chips-label">Quick Multilingual &amp; Edge-Case Prompts:</span>
+              <button class="chip" data-text="Hello, my name is Karthik. I want a laptop under 55000. Call me tomorrow at 11 AM.">EN: Laptop ₹55k</button>
+              <button class="chip" data-text="தமிழில் பேசலாம். என் பெயர் பிரியா, எனக்கு 50 ஆயிரம் பட்ஜெட்டில் லேப்டாப் வேண்டும்.">TA: Switch to Tamil</button>
+              <button class="chip" data-text="कृपया हिन्दी में बात करें। मेरा नाम राहुल है और मुझे 25 हजार में स्मार्टफोन चाहिए।">HI: Switch to Hindi</button>
+              <button class="chip" data-text="Actually I changed my mind, I want a smart TV appliance for 40000 instead.">Change Category</button>
+              <button class="chip" data-text="Wait, make my budget 4000 only.">Contradiction (Budget)</button>
+              <button class="chip" data-text="By the way, what is the cricket score today?">Off-Topic Question</button>
+              <button class="chip" data-text="...">Unclear / Noise</button>
+            </div>
+          </div>
+
+          <div class="card transcript-card">
+            <div class="card-header">
+              <h2>Live Shopping Conversation</h2>
+              <span class="muted" id="active-call-id">No active call</span>
+            </div>
+            <div class="transcript-log" id="live-transcript">
+              <div class="empty-state">Start an inbound shopping inquiry or outbound cart-recovery call with Tara (VeloraCart AI Concierge) in English, Tamil, or Hindi.</div>
+            </div>
+            <form class="chat-input-bar" id="turn-form">
+              <input id="turn-input" type="text" placeholder="Type or speak in English, Tamil (தமிழ் / Tanglish), or Hindi (हिन्दी / Hinglish)..." disabled />
+              <button class="btn btn-primary" id="btn-send-turn" type="submit" disabled>Send</button>
+            </form>
+          </div>
+
+          <div class="card intelligence-card">
+            <div class="card-header">
+              <h2>Real-Time Shopper Intelligence</h2>
+              <span class="badge badge-info" id="live-qual-badge">Pending</span>
+            </div>
+            <div class="score-bar-wrap">
+              <div class="score-meta">
+                <span>Buyer Intent Score</span>
+                <strong id="live-score-val">0 / 100</strong>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="live-score-bar" style="width:0%"></div></div>
+            </div>
+            <dl class="kv-list" id="live-lead-kv">
+              <div><dt>Shopper Name</dt><dd id="slot-name">—</dd></div>
+              <div><dt>Category</dt><dd id="slot-req">—</dd></div>
+              <div><dt>Target Budget</dt><dd id="slot-budget">—</dd></div>
+              <div><dt>Purchase Intent</dt><dd id="slot-interest">—</dd></div>
+              <div><dt>Delivery / Callback</dt><dd id="slot-callback">—</dd></div>
+              <div><dt>Shopper Mood</dt><dd id="slot-sentiment">Receptive</dd></div>
+              <div><dt>Languages Used</dt><dd id="slot-langs">en</dd></div>
+              <div><dt>Interruptions</dt><dd id="slot-interruptions">0</dd></div>
+              <div><dt>Next Action</dt><dd id="slot-next-action">—</dd></div>
+            </dl>
+            <div class="offer-card hidden" id="ecommerce-offer-card">
+              <div class="offer-head">
+                <span id="offer-item">AeroBook Pro 14 OLED</span>
+                <span class="badge badge-hot" id="offer-tier">VIP Express Cart</span>
+              </div>
+              <div class="offer-headline">
+                <span class="muted">After Promo (<strong id="offer-promo">TECH10</strong>)</span>
+                <strong id="offer-final-price">₹49,500</strong>
+              </div>
+              <div class="offer-meta">
+                <span id="offer-savings">Save ₹5,500 (10%)</span>
+                <span id="offer-coins">+495 VeloraCoins</span>
+              </div>
+              <div class="offer-eta" id="offer-eta">Express 24-Hour Delivery</div>
+            </div>
+            <div class="revisions-box">
+              <h3>Wishlist Revisions &amp; Contradictions</h3>
+              <ul id="live-revisions"><li class="muted">No mid-call revisions yet.</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ANALYTICS DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="dash-toolbar">
+          <h2>E-Commerce Call Analytics &amp; Cart Recovery</h2>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="btn-refresh-dash">↻ Refresh</button>
+            <button class="btn btn-ghost" id="btn-export-csv">⬇ Export CSV</button>
+            <button class="btn btn-ghost" id="btn-export-json">⬇ Export JSON</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="charts-grid">
+          <div class="card"><h3>Buyer Qualification</h3><div id="chart-qual" class="bar-chart"></div></div>
+          <div class="card"><h3>Failure Reasons</h3><div id="chart-fail" class="bar-chart"></div></div>
+          <div class="card"><h3>Languages &amp; Switching</h3><div id="chart-lang" class="bar-chart"></div></div>
+          <div class="card"><h3>Category Mix</h3><div id="chart-prod" class="bar-chart"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="dash-toolbar">
+            <h3>Shopping Call Records</h3>
+            <div class="filter-bar">
+              <input id="filter-search" type="search" placeholder="Search ID, phone, shopper, category..." />
+              <select id="filter-status">
+                <option value="">All Statuses</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="active">Active</option>
+              </select>
+              <select id="filter-direction">
+                <option value="">Inbound &amp; Outbound</option>
+                <option value="inbound">Inbound</option>
+                <option value="outbound">Outbound</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="calls-table">
+              <thead>
+                <tr>
+                  <th>Call ID</th>
+                  <th>Direction</th>
+                  <th>Shopper</th>
+                  <th>Category &amp; Budget</th>
+                  <th>Languages</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Qualification</th>
+                  <th>Failure / Next Action</th>
+                  <th>Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="calls-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card inspector-card hidden" id="call-inspector">
+          <div class="card-header">
+            <h3 id="inspector-title">Call Detail</h3>
+            <div class="btn-row">
+              <button class="btn btn-ghost" id="btn-inspector-share">Copy Direct Link</button>
+              <button class="btn btn-ghost" id="btn-close-inspector">✕ Close</button>
+            </div>
+          </div>
+          <div id="inspector-body"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 18 SCENARIOS LAB -->
+      <section id="tab-scenarios" class="tab-panel">
+        <div class="dash-toolbar">
+          <div>
+            <h2>Automated E-Commerce Scenario Suite (18 Scenarios)</h2>
+            <p class="muted">Tests inbound/outbound shopping &amp; cart recovery, English/Tamil/Hindi switching, barge-in, silence timeouts, category changes, contradictions, off-topic steering, and cross-call memory.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-run-all-scenarios">▶ Run All 18 Scenarios</button>
+        </div>
+        <div id="scenario-summary-banner" class="banner hidden"></div>
+        <div class="scenarios-grid" id="scenarios-grid"></div>
+      </section>
+
+      <!-- TAB 4: QUALIFICATION RULES -->
+      <section id="tab-rules" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Configurable E-Commerce Qualification &amp; Promo Rules</h2>
+              <p class="muted">Edit category budgets, promo codes, discount %, or scoring weights. Saving immediately re-evaluates existing shopper leads.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-save-rules">Save &amp; Re-Score</button>
+          </div>
+          <textarea id="rules-editor" class="code-editor" spellcheck="false"></textarea>
+          <div id="rules-save-msg" class="muted"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ARCHITECTURE & SHARING -->
+      <section id="tab-architecture" class="tab-panel">
+        <div class="card">
+          <h2>VeloraCart Voice Commerce Architecture &amp; Sharing</h2>
+          <div class="arch-flow">
+            <div class="arch-node"><strong>1. Shopper Voice In</strong><span>Web Speech API (en-IN / ta-IN / hi-IN) + Consent Audio Recording</span></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>2. VAD &amp; Barge-In</strong><span>Silence Ladder (8s / 16s / 24s) + Interrupt stops TTS</span></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>3. Multilingual NLU</strong><span>Script/Tanglish/Hinglish + Smart Cart Offer &amp; Contradiction Engine</span></div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-node"><strong>4. Rule Engine &amp; DB</strong><span>Promo Rules + SQLite / Browser Storage + Analytics Dashboard</span></div>
+          </div>
+          <div class="share-guide-grid">
+            <div class="subcard">
+              <h3>GitHub Pages Live Link (Zero Server Needed)</h3>
+              <p>Push to GitHub and set <strong>Settings → Pages → Source: GitHub Actions</strong>:</p>
+              <pre>https://&lt;username&gt;.github.io/&lt;repo-name&gt;/</pre>
+            </div>
+            <div class="subcard">
+              <h3>Run Full Python + SQLite Server Locally</h3>
+              <pre>python app.py
+# Run 18 automated tests:
+python tests/test_scenarios.py</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="static_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
