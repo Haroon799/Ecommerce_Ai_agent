@@ -295,11 +295,29 @@
       if (/(very interested|urgent|buy|order|நிச்சயமாக|ज़रूर|हाँ बिल्कुल)/.test(low)) lead.interest_level = "high";
       if (!reply) {
         call.sentiment = event_type === "requirement_change" ? "hesitant" : "receptive";
-        reply = prefix + ({
-          en: `Thank you${lead.customer_name ? ", " + lead.customer_name : ""}! I have matched ${lead.requirement_label || "products"}${lead.budget_raw ? " under " + lead.budget_raw : ""} with an exclusive promo code. ${lead.preferred_callback_time ? "Delivery/callback confirmed for " + lead.preferred_callback_time + "." : "When should we schedule delivery or callback?"}`,
-          ta: `நன்றி${lead.customer_name ? ", " + lead.customer_name : ""}! உங்கள் ${lead.requirement_label || "தேர்வு"}${lead.budget_raw ? " (" + lead.budget_raw + ")" : ""} சிறப்புத் தள்ளுபடியுடன் தயார். ${lead.preferred_callback_time ? lead.preferred_callback_time + " அன்று அழைப்போம்." : "எப்போது அழைக்க வசதியாக இருக்கும்?"}`,
-          hi: `धन्यवाद${lead.customer_name ? ", " + lead.customer_name + " जी" : ""}! आपका ${lead.requirement_label || "विकल्प"}${lead.budget_raw ? " (" + lead.budget_raw + ")" : ""} विशेष छूट के साथ तैयार है। ${lead.preferred_callback_time ? lead.preferred_callback_time + " पर कॉल तय है।" : "डिलीवरी या कॉलबैक का सही समय बताएं?"}`
-        }[lang]);
+        const cfg = rules.products[lead.requirement];
+        if (/(delivery|shipping|return|warranty|fast|டெலிவரி|डिलीवरी)/.test(low)) {
+          const eta = cfg?.delivery_eta || "Express 24-48h Delivery";
+          reply = prefix + ({
+            en: `We provide ${eta}, 7-day easy replacement, and full brand warranty. What category or delivery slot works best for you?`,
+            ta: `${eta} வசதியுடன் 7 நாட்கள் எளிதான மாற்றும் வசதி உள்ளது. எப்போது அழைக்க வசதியாக இருக்கும்?`,
+            hi: `हम ${eta}, 7-दिन आसान एक्सचेंज और ब्रांड वारंटी देते हैं। डिलीवरी के लिए कौन सा समय ठीक रहेगा?`
+          }[lang]);
+        } else if (/(recommend|best|suggest|which|பரிந்துரை|सुझाव)/.test(low)) {
+          const offer = computeOffer(lead);
+          const pick = offer?.recommended_item || lead.requirement_label || "AeroBook Pro 14 OLED";
+          reply = prefix + ({
+            en: `I gently recommend ${pick}—it fits your budget with promo ${cfg?.promo_code || "TECH10"}! When should we schedule delivery or a callback?`,
+            ta: `உங்கள் பட்ஜெட்டிற்கு ${pick} சிறந்த தேர்வாக இருக்கும்! எப்போது அழைக்க வசதியாக இருக்கும்?`,
+            hi: `आपके बजट में ${pick} बेहतरीन विकल्प रहेगा! डिलीवरी या कॉलबैक के लिए सही समय बताएं?`
+          }[lang]);
+        } else {
+          reply = prefix + ({
+            en: `Thank you${lead.customer_name ? ", " + lead.customer_name : ""}! I have matched ${lead.requirement_label || "products"}${lead.budget_raw ? " under " + lead.budget_raw : ""} with an exclusive promo code. ${lead.preferred_callback_time ? "Delivery/callback confirmed for " + lead.preferred_callback_time + "." : "When should we schedule delivery or callback?"}`,
+            ta: `நன்றி${lead.customer_name ? ", " + lead.customer_name : ""}! உங்கள் ${lead.requirement_label || "தேர்வு"}${lead.budget_raw ? " (" + lead.budget_raw + ")" : ""} சிறப்புத் தள்ளுபடியுடன் தயார். ${lead.preferred_callback_time ? lead.preferred_callback_time + " அன்று அழைப்போம்." : "எப்போது அழைக்க வசதியாக இருக்கும்?"}`,
+            hi: `धन्यवाद${lead.customer_name ? ", " + lead.customer_name + " जी" : ""}! आपका ${lead.requirement_label || "विकल्प"}${lead.budget_raw ? " (" + lead.budget_raw + ")" : ""} विशेष छूट के साथ तैयार है। ${lead.preferred_callback_time ? lead.preferred_callback_time + " पर कॉल तय है।" : "डिलीवरी या कॉलबैक का सही समय बताएं?"}`
+          }[lang]);
+        }
       }
     }
 

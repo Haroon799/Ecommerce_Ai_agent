@@ -512,6 +512,25 @@ def _build_ecommerce_reply(lang: str, lead: dict[str, Any], updates: dict[str, A
     prod_cfg = rules["products"].get(prod_key) if prod_key else None
     prod_local = CATEGORY_LABELS_MULTILINGUAL.get(prod_key or "", {}).get(lang, "")
 
+    if any(w in raw_text.lower() for w in ("delivery", "shipping", "return", "warranty", "fast", "டெலிவரி", "வாரண்டி", "डिलीवरी", "वारंटी")):
+        eta = prod_cfg.get("delivery_eta", "Express 24-48 Hour Delivery") if prod_cfg else "Express 24-48 Hour Delivery"
+        del_msg = {
+            "en": f"We offer {eta} with an easy 7-day no-questions-asked replacement and 1-year brand warranty. ",
+            "ta": f"{eta} வசதியுடன் 7 நாட்கள் எளிதான மாற்றும் வசதி மற்றும் 1 ஆண்டு வாரண்டியும் வழங்குகிறோம். ",
+            "hi": f"हम {eta}, 7-दिन आसान एक्सचेंज और 1 साल की ब्रांड वारंटी देते हैं। ",
+        }[lang]
+        return del_msg + _next_discovery_question(lang, lead)
+
+    if any(w in raw_text.lower() for w in ("recommend", "best", "suggest", "which one", "பரிந்துரை", "सुझाव")):
+        offer = compute_ecommerce_offer(lead)
+        pick = offer["recommended_item"] if offer else (prod_local or "AeroBook Pro 14 OLED")
+        rec_msg = {
+            "en": f"Based on your preference, I gently recommend {pick}—it is top-rated and eligible for express promo savings. ",
+            "ta": f"உங்கள் விருப்பத்திற்கு ஏற்ப {pick} சிறந்த தேர்வாக இருக்கும்—சிறப்புத் தள்ளுபடியும் உள்ளது. ",
+            "hi": f"आपकी पसंद के अनुसार मैं {pick} की सलाह दूँगी—यह टॉप-रेटेड है और इस पर प्रोमो छूट भी लागू है। ",
+        }[lang]
+        return rec_msg + _next_discovery_question(lang, lead)
+
     if any(w in raw_text.lower() for w in ("discount", "offer", "promo", "coupon", "price", "தள்ளுபடி", "சலுகை", "छूट", "ऑफर")):
         promo = prod_cfg.get("promo_code", "VELORA10") if prod_cfg else "VELORA10"
         pct = prod_cfg.get("discount_pct", 10) if prod_cfg else 10

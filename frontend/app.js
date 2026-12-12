@@ -138,6 +138,8 @@ document.getElementById("turn-form").addEventListener("submit", async (e) => {
   await sendCustomerTurn(txt, interrupted);
 });
 
+turnInput.addEventListener("input", () => renderDynamicSuggestions());
+
 document.querySelectorAll(".chip").forEach((chip) => {
   chip.addEventListener("click", async () => {
     if (!activeCall || activeCall.status !== "active") {
@@ -412,6 +414,16 @@ function getStageSuggestions() {
   };
 }
 
+const QUESTION_BANK = [
+  { label: "What promo discount code and savings can you give me?", text: "What discount promo code is available?" },
+  { label: "How fast is delivery, return, and warranty?", text: "How fast is delivery, return, and warranty?" },
+  { label: "Which product do you recommend under my budget?", text: "Which product do you recommend under my budget?" },
+  { label: "Can we switch to Tamil (தமிழ்) mid-call?", text: "Can we please speak in Tamil?" },
+  { label: "Can we switch to Hindi (हिन्दी) mid-call?", text: "कृपया हिन्दी में बात करें।" },
+  { label: "Actually I changed my mind—show Smart TV appliances instead", text: "Actually I changed my mind, I want a smart TV appliance for 42000 instead." },
+  { label: "What is the cricket score today? (Test off-topic steering)", text: "By the way, what is the cricket score today?" },
+];
+
 function renderDynamicSuggestions() {
   const tray = document.getElementById("suggestions-tray");
   const stageLabel = document.getElementById("composer-stage-label");
@@ -419,12 +431,34 @@ function renderDynamicSuggestions() {
   const { stage, items } = getStageSuggestions();
   stageLabel.textContent = stage;
   tray.innerHTML = "";
-  items.forEach((item) => {
+
+  const typed = (turnInput?.value || "").trim().toLowerCase();
+  let displayItems = items;
+  let headingText = activeCall ? "Suggested questions & replies:" : "Suggested ways to begin:";
+
+  if (typed && activeCall && activeCall.status === "active") {
+    const matches = QUESTION_BANK.filter((q) => q.label.toLowerCase().includes(typed) || q.text.toLowerCase().includes(typed));
+    if (matches.length) {
+      displayItems = matches.slice(0, 3);
+      headingText = `Suggested questions matching "${typed}":`;
+    }
+  } else if (activeCall && activeCall.status === "active" && displayItems.length < 3) {
+    const extra = QUESTION_BANK.find((q) => !displayItems.some((d) => d.text === q.text));
+    if (extra) displayItems = [...displayItems, extra];
+  }
+
+  const head = document.createElement("div");
+  head.className = "suggestions-heading";
+  head.textContent = headingText;
+  tray.appendChild(head);
+
+  displayItems.forEach((item) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "suggestion-row";
     btn.innerHTML = `<span class="suggestion-arrow">↳</span><span>${escapeHtml(item.label)}</span>`;
     btn.addEventListener("click", () => {
+      turnInput.value = "";
       if (item.action) { item.action(); return; }
       const interrupted = isSpeaking;
       if (interrupted) stopTTS();

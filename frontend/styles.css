@@ -134,6 +134,13 @@ input[type="text"], input[type="search"], select, textarea {
   margin-top: 10px;
   padding: 6px 4px 2px;
 }
+.suggestions-heading {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 8px 2px;
+  letter-spacing: 0.2px;
+}
 .suggestion-row {
   display: flex;
   align-items: center;

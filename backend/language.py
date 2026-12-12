@@ -24,7 +24,7 @@ _TANGLISH_CUES = {
     "sattai", "kadai", "latcham", "aayiram", "enakku", "naan", "ungal",
     "tamil", "tamizh", "puriyala", "appuram", "naalai", "kaalai", "maalai",
     "pannunga", "kudunga", "vaanga", "vendaam", "illa", "aama", "seri",
-    "peru", "konjam", "delivery", "order",
+    "peru", "konjam",
 }
 
 _HINGLISH_CUES = {
