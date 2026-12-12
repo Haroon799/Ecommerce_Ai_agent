@@ -4,38 +4,73 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VeloraCart — Multilingual E-Commerce AI Voice Concierge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-badge">VC</div>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </div>
         <div>
-          <h1>Haroon AI</h1>
-          <p>Multilingual Voice Shopping &amp; Cart Recovery • English • தமிழ் • हिन्दी</p>
+          <h1>VeloraCart AI</h1>
+          <p>Multilingual Voice Commerce • English • தமிழ் • हिन्दी</p>
         </div>
       </div>
+
       <nav class="nav-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="simulator">Voice Concierge</button>
-        <button class="tab-btn" data-tab="dashboard">Call Analytics</button>
-        <button class="tab-btn" data-tab="scenarios">18 Test Scenarios</button>
-        <button class="tab-btn" data-tab="rules">Qualification Rules</button>
-        <button class="tab-btn" data-tab="architecture">Architecture &amp; Export</button>
+        <button class="tab-btn active" data-tab="simulator">Voice Studio</button>
+        <button class="tab-btn" data-tab="dashboard">Analytics</button>
+        <button class="tab-btn" data-tab="scenarios">Test Suite (18)</button>
+        <button class="tab-btn" data-tab="rules">Rules &amp; Promos</button>
+        <button class="tab-btn" data-tab="architecture">Architecture</button>
       </nav>
-      <div class="topbar-status">
-        <span class="pill pill-live" id="server-health-pill">● Engine Ready</span>
+
+      <div class="topbar-actions">
+        <button class="btn btn-demo-sm" id="btn-auto-demo" title="Auto-play a full successful + failed demo">▶ Auto-Play Demo</button>
+        <span class="pill pill-live" id="server-health-pill">● Ready</span>
       </div>
     </header>
 
     <main class="main-content">
-      <!-- TAB 1: VOICE SIMULATOR -->
+      <!-- TAB 1: VOICE STUDIO -->
       <section id="tab-simulator" class="tab-panel active">
         <div class="sim-grid">
-          <div class="card call-controls-card">
+          <!-- LEFT: CALL STUDIO CONTROLS -->
+          <aside class="card panel-left">
             <div class="card-header">
-              <h2>Shopping Call Controls</h2>
+              <div>
+                <h2>Call Studio</h2>
+                <span class="subtext">Inbound &amp; cart-recovery simulation</span>
+              </div>
               <span class="badge" id="call-status-badge">Idle</span>
+            </div>
+
+            <div class="voice-stage-card">
+              <div class="voice-stage-top">
+                <div class="avatar-ring" id="agent-avatar-ring">
+                  <div class="avatar-core">T</div>
+                </div>
+                <div class="voice-identity">
+                  <strong>Tara • Shopping Concierge</strong>
+                  <span id="active-lang-label">English (en-IN)</span>
+                </div>
+                <div class="call-timer" id="call-timer-label">00:00</div>
+              </div>
+              <div class="waveform-strip" id="voice-waveform" aria-hidden="true"></div>
+              <div class="voice-primary-actions">
+                <button class="btn btn-primary btn-full" id="btn-start-call">Start Voice Call</button>
+                <button class="btn btn-danger btn-full hidden" id="btn-end-call" disabled>End Call</button>
+              </div>
+              <div class="voice-secondary-actions">
+                <button class="btn btn-accent" id="btn-mic-toggle" disabled>🎙️ Speak</button>
+                <button class="btn btn-warning" id="btn-interrupt" disabled>✋ Interrupt</button>
+                <button class="btn btn-ghost" id="btn-copy-link" disabled>🔗 Share</button>
+              </div>
             </div>
 
             <div class="form-grid">
@@ -43,7 +78,7 @@
                 <span>Call Direction</span>
                 <select id="sim-direction">
                   <option value="inbound">Inbound (Shopper Calls Store)</option>
-                  <option value="outbound">Outbound (Abandoned-Cart Recovery)</option>
+                  <option value="outbound">Outbound (Cart Recovery Call)</option>
                 </select>
               </label>
               <label>
@@ -55,58 +90,63 @@
                 </select>
               </label>
               <label>
-                <span>Shopper Phone (Cross-Call Wishlist Memory)</span>
+                <span>Shopper Phone (Memory Key)</span>
                 <input id="sim-phone" type="text" value="+91-9840556677" />
               </label>
-              <label class="checkbox-row">
+            </div>
+
+            <div class="toggle-list">
+              <label class="switch-row">
+                <span>Permitted Audio Sample</span>
                 <input id="sim-consent" type="checkbox" checked />
-                <span>Permitted Audio Sample Recording</span>
+              </label>
+              <label class="switch-row">
+                <span>Auto-Speak TTS Voice</span>
+                <input type="checkbox" id="auto-tts" checked />
+              </label>
+              <label class="switch-row">
+                <span>Live 8s Silence Watch (<strong id="silence-timer-label">0s/8s</strong>)</span>
+                <input type="checkbox" id="auto-silence" />
               </label>
             </div>
 
-            <div class="btn-row">
-              <button class="btn btn-primary" id="btn-start-call">Start Voice Call</button>
-              <button class="btn btn-danger" id="btn-end-call" disabled>End Call</button>
-              <button class="btn btn-ghost" id="btn-copy-link" disabled>Copy Share Link</button>
-              <button class="btn btn-demo" id="btn-auto-demo" title="Runs a full successful multilingual shopping call + failed silence call">🎬 Auto-Play Demo</button>
-            </div>
-
-            <div class="voice-meter-box">
-              <div class="waveform-strip" id="voice-waveform" aria-hidden="true"></div>
-              <div class="voice-controls">
-                <button class="btn btn-accent" id="btn-mic-toggle" disabled>🎙️ Hold / Click to Speak</button>
-                <button class="btn btn-warning" id="btn-interrupt" disabled>✋ Interrupt Tara (Barge-In)</button>
-                <button class="btn btn-ghost" id="btn-silence" disabled>⏳ Simulate 8s Silence</button>
+            <details class="qa-drawer">
+              <summary>QA &amp; Edge-Case Triggers</summary>
+              <div class="qa-drawer-body">
+                <button class="btn btn-ghost btn-sm" id="btn-silence" disabled>⏳ Trigger 8s Silence Retry</button>
+                <div class="quick-chips">
+                  <button class="chip" data-text="Hello, my name is Karthik. I want a laptop under 55000. Call me tomorrow at 11 AM.">EN: Laptop ₹55k</button>
+                  <button class="chip" data-text="தமிழில் பேசலாம். என் பெயர் பிரியா, எனக்கு 50 ஆயிரம் பட்ஜெட்டில் லேப்டாப் வேண்டும்.">TA: Switch to Tamil</button>
+                  <button class="chip" data-text="कृपया हिन्दी में बात करें। मेरा नाम राहुल है और मुझे 25 हजार में स्मार्टफोन चाहिए।">HI: Switch to Hindi</button>
+                  <button class="chip" data-text="Actually I changed my mind, I want a smart TV appliance for 40000 instead.">Category Change</button>
+                  <button class="chip" data-text="Wait, make my budget 4000 only.">Budget Contradiction</button>
+                  <button class="chip" data-text="By the way, what is the cricket score today?">Off-Topic Question</button>
+                  <button class="chip" data-text="...">Unclear / Noise</button>
+                </div>
               </div>
-              <div class="meter-meta">
-                <span>Voice Locale: <strong id="active-lang-label">English (en-IN)</strong></span>
-                <span>Silence Timer: <strong id="silence-timer-label">0s / 8s</strong></span>
-                <label class="inline-check"><input type="checkbox" id="auto-tts" checked /> Auto-Speak TTS</label>
-                <label class="inline-check"><input type="checkbox" id="auto-silence" /> Live Silence Watch</label>
-              </div>
-            </div>
+            </details>
+          </aside>
 
-            <div class="quick-chips">
-              <span class="chips-label">Quick Multilingual &amp; Edge-Case Prompts:</span>
-              <button class="chip" data-text="Hello, my name is Karthik. I want a laptop under 55000. Call me tomorrow at 11 AM.">EN: Laptop ₹55k</button>
-              <button class="chip" data-text="தமிழில் பேசலாம். என் பெயர் பிரியா, எனக்கு 50 ஆயிரம் பட்ஜெட்டில் லேப்டாப் வேண்டும்.">TA: Switch to Tamil</button>
-              <button class="chip" data-text="कृपया हिन्दी में बात करें। मेरा नाम राहुल है और मुझे 25 हजार में स्मार्टफोन चाहिए।">HI: Switch to Hindi</button>
-              <button class="chip" data-text="Actually I changed my mind, I want a smart TV appliance for 40000 instead.">Change Category</button>
-              <button class="chip" data-text="Wait, make my budget 4000 only.">Contradiction (Budget)</button>
-              <button class="chip" data-text="By the way, what is the cricket score today?">Off-Topic Question</button>
-              <button class="chip" data-text="...">Unclear / Noise</button>
-            </div>
-          </div>
-
-          <div class="card transcript-card">
+          <!-- CENTER: LIVE CONVERSATION & SMART COMPOSER -->
+          <section class="card transcript-card">
             <div class="card-header">
-              <h2>Live Shopping Conversation</h2>
-              <span class="muted" id="active-call-id">No active call</span>
+              <div class="conv-title-wrap">
+                <h2>Live Conversation</h2>
+                <span class="pill-subtle" id="active-call-id">Ready</span>
+              </div>
+              <span class="subtext">Professional &amp; gentle multilingual dialogue</span>
             </div>
+
             <div class="transcript-log" id="live-transcript">
-              <div class="empty-state">Start an inbound shopping inquiry or outbound cart-recovery call with Tara (VeloraCart AI Concierge) in English, Tamil, or Hindi.</div>
+              <div class="empty-state">
+                <div class="empty-icon">🎙️</div>
+                <strong>Start a voice or chat session with Tara</strong>
+                <p>Click <em>Start Voice Call</em> on the left—or click any suggested prompt below to begin in English, Tamil, or Hindi.</p>
+              </div>
             </div>
-            <div class="suggestions-tray" id="suggestions-tray" aria-label="Suggested replies"></div>
+
+            <div class="suggestions-tray" id="suggestions-tray" aria-label="Suggested questions"></div>
+
             <form class="composer-box" id="turn-form">
               <div class="composer-top">
                 <input id="turn-input" type="text" placeholder="Message Tara in English, Tamil (தமிழ்), or Hindi (हिन्दी)..." disabled />
@@ -114,20 +154,25 @@
                 <button class="composer-send-btn" id="btn-send-turn" type="submit" title="Send message" disabled>↑</button>
               </div>
               <div class="composer-footer">
-                <span class="composer-stage" id="composer-stage-label">✨ Ready to start call</span>
+                <span class="composer-stage" id="composer-stage-label">✨ Ready to start shopping call</span>
                 <div class="composer-actions">
                   <button class="mini-action-btn" id="btn-mini-lang" type="button" disabled>⚡ Switch Lang</button>
                   <button class="mini-action-btn" id="btn-mini-end" type="button" disabled>✓ Confirm &amp; End</button>
                 </div>
               </div>
             </form>
-          </div>
+          </section>
 
-          <div class="card intelligence-card">
+          <!-- RIGHT: REAL-TIME INTELLIGENCE & OFFER CARD -->
+          <aside class="card intelligence-card">
             <div class="card-header">
-              <h2>Real-Time Shopper Intelligence</h2>
+              <div>
+                <h2>Shopper Intelligence</h2>
+                <span class="subtext">Live extraction &amp; intent scoring</span>
+              </div>
               <span class="badge badge-info" id="live-qual-badge">Pending</span>
             </div>
+
             <div class="score-bar-wrap">
               <div class="score-meta">
                 <span>Buyer Intent Score</span>
@@ -135,17 +180,7 @@
               </div>
               <div class="progress-track"><div class="progress-fill" id="live-score-bar" style="width:0%"></div></div>
             </div>
-            <dl class="kv-list" id="live-lead-kv">
-              <div><dt>Shopper Name</dt><dd id="slot-name">—</dd></div>
-              <div><dt>Category</dt><dd id="slot-req">—</dd></div>
-              <div><dt>Target Budget</dt><dd id="slot-budget">—</dd></div>
-              <div><dt>Purchase Intent</dt><dd id="slot-interest">—</dd></div>
-              <div><dt>Delivery / Callback</dt><dd id="slot-callback">—</dd></div>
-              <div><dt>Shopper Mood</dt><dd id="slot-sentiment">Receptive</dd></div>
-              <div><dt>Languages Used</dt><dd id="slot-langs">en</dd></div>
-              <div><dt>Interruptions</dt><dd id="slot-interruptions">0</dd></div>
-              <div><dt>Next Action</dt><dd id="slot-next-action">—</dd></div>
-            </dl>
+
             <div class="offer-card hidden" id="ecommerce-offer-card">
               <div class="offer-head">
                 <span id="offer-item">AeroBook Pro 14 OLED</span>
@@ -161,18 +196,34 @@
               </div>
               <div class="offer-eta" id="offer-eta">Express 24-Hour Delivery</div>
             </div>
+
+            <dl class="kv-list" id="live-lead-kv">
+              <div><dt>Shopper Name</dt><dd id="slot-name">—</dd></div>
+              <div><dt>Category</dt><dd id="slot-req">—</dd></div>
+              <div><dt>Target Budget</dt><dd id="slot-budget">—</dd></div>
+              <div><dt>Purchase Intent</dt><dd id="slot-interest">—</dd></div>
+              <div><dt>Delivery / Callback</dt><dd id="slot-callback">—</dd></div>
+              <div><dt>Shopper Mood</dt><dd id="slot-sentiment">Warm &amp; Ready</dd></div>
+              <div><dt>Languages Used</dt><dd id="slot-langs">en</dd></div>
+              <div><dt>Interruptions</dt><dd id="slot-interruptions">0</dd></div>
+              <div><dt>Next Action</dt><dd id="slot-next-action">—</dd></div>
+            </dl>
+
             <div class="revisions-box">
-              <h3>Wishlist Revisions &amp; Contradictions</h3>
+              <h3>Context Revisions</h3>
               <ul id="live-revisions"><li class="muted">No mid-call revisions yet.</li></ul>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
 
       <!-- TAB 2: ANALYTICS DASHBOARD -->
       <section id="tab-dashboard" class="tab-panel">
         <div class="dash-toolbar">
-          <h2>E-Commerce Call Analytics &amp; Cart Recovery</h2>
+          <div>
+            <h2>E-Commerce Call Analytics</h2>
+            <p class="subtext">Qualification outcomes, failure recovery, and multilingual audit logs</p>
+          </div>
           <div class="btn-row">
             <button class="btn btn-ghost" id="btn-refresh-dash">↻ Refresh</button>
             <button class="btn btn-ghost" id="btn-export-csv">⬇ Export CSV</button>
@@ -219,7 +270,7 @@
                   <th>Duration</th>
                   <th>Status</th>
                   <th>Qualification</th>
-                  <th>Failure / Next Action</th>
+                  <th>Next Action / Failure</th>
                   <th>Inspect</th>
                 </tr>
               </thead>
@@ -232,7 +283,7 @@
           <div class="card-header">
             <h3 id="inspector-title">Call Detail</h3>
             <div class="btn-row">
-              <button class="btn btn-ghost" id="btn-inspector-share">Copy Direct Link</button>
+              <button class="btn btn-ghost" id="btn-inspector-share">🔗 Copy Direct Link</button>
               <button class="btn btn-ghost" id="btn-close-inspector">✕ Close</button>
             </div>
           </div>
@@ -245,7 +296,7 @@
         <div class="dash-toolbar">
           <div>
             <h2>Automated E-Commerce Scenario Suite (18 Scenarios)</h2>
-            <p class="muted">Tests inbound/outbound shopping &amp; cart recovery, English/Tamil/Hindi switching, barge-in, silence timeouts, category changes, contradictions, off-topic steering, and cross-call memory.</p>
+            <p class="subtext">Verifies inbound/outbound shopping &amp; cart recovery, EN/TA/HI switching, barge-in, silence timeouts, contradictions, and cross-call memory.</p>
           </div>
           <button class="btn btn-primary" id="btn-run-all-scenarios">▶ Run All 18 Scenarios</button>
         </div>
@@ -258,8 +309,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2>Configurable E-Commerce Qualification &amp; Promo Rules</h2>
-              <p class="muted">Edit category budgets, promo codes, discount %, or scoring weights. Saving immediately re-evaluates existing shopper leads.</p>
+              <h2>Configurable Qualification &amp; Promo Rules</h2>
+              <p class="subtext">Edit category minimums, promo codes, discount %, or scoring weights. Saving immediately re-scores existing leads.</p>
             </div>
             <button class="btn btn-primary" id="btn-save-rules">Save &amp; Re-Score</button>
           </div>
@@ -285,7 +336,7 @@
             <div class="subcard">
               <h3>GitHub Pages Live Link (Zero Server Needed)</h3>
               <p>Push to GitHub and set <strong>Settings → Pages → Source: GitHub Actions</strong>:</p>
-              <pre>https://&lt;username&gt;.github.io/&lt;repo-name&gt;/</pre>
+              <pre>https://haroon799.github.io/Ecommerce_Ai_agent/</pre>
             </div>
             <div class="subcard">
               <h3>Run Full Python + SQLite Server Locally</h3>
@@ -298,6 +349,8 @@ python tests/test_scenarios.py</pre>
       </section>
     </main>
   </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
   <script src="static_engine.js"></script>
   <script src="app.js"></script>
 </body>

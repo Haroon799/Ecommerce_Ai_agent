@@ -14,7 +14,40 @@ let silenceSeconds = 0;
 let silenceInterval = null;
 let mediaRecorder = null;
 let recordedChunks = [];
+let callSeconds = 0;
+let callTimerInterval = null;
 let isStaticMode = window.location.hostname.endsWith("github.io") || window.location.protocol === "file:";
+
+function showToast(msg) {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function startCallTimer() {
+  stopCallTimer();
+  callSeconds = 0;
+  updateCallTimerLabel();
+  callTimerInterval = setInterval(() => {
+    callSeconds += 1;
+    updateCallTimerLabel();
+  }, 1000);
+}
+function stopCallTimer() {
+  if (callTimerInterval) clearInterval(callTimerInterval);
+  callTimerInterval = null;
+}
+function updateCallTimerLabel() {
+  const el = document.getElementById("call-timer-label");
+  if (!el) return;
+  const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+  const s = String(callSeconds % 60).padStart(2, "0");
+  el.textContent = `${m}:${s}`;
+}
 
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -85,9 +118,15 @@ function initWaveform() {
 
 function setWaveformState(mode) {
   const strip = document.getElementById("voice-waveform");
-  if (!strip) return;
-  strip.classList.remove("speaking", "listening");
-  if (mode === "speaking" || mode === "listening") strip.classList.add(mode);
+  const ring = document.getElementById("agent-avatar-ring");
+  if (strip) {
+    strip.classList.remove("speaking", "listening");
+    if (mode === "speaking" || mode === "listening") strip.classList.add(mode);
+  }
+  if (ring) {
+    ring.classList.remove("speaking", "listening");
+    if (mode === "speaking" || mode === "listening") ring.classList.add(mode);
+  }
 }
 
 const btnStart = document.getElementById("btn-start-call");
@@ -125,7 +164,7 @@ btnCopyLink.addEventListener("click", () => {
   const base = window.location.href.split("?")[0];
   const link = isStaticMode ? `${base}?call=${activeCall.id}` : `${window.location.origin}/call/${activeCall.id}`;
   navigator.clipboard?.writeText(link);
-  alert(`Shareable call link copied:\n${link}`);
+  showToast(`✓ Shareable call link copied (${activeCall.id})`);
 });
 
 document.getElementById("turn-form").addEventListener("submit", async (e) => {
@@ -143,7 +182,7 @@ turnInput.addEventListener("input", () => renderDynamicSuggestions());
 document.querySelectorAll(".chip").forEach((chip) => {
   chip.addEventListener("click", async () => {
     if (!activeCall || activeCall.status !== "active") {
-      alert("Click 'Start Voice Call' first.");
+      showToast("Start a voice call first to trigger QA prompts.");
       return;
     }
     const interrupted = isSpeaking;
@@ -165,8 +204,10 @@ async function startCall() {
 
   setCallControlsEnabled(true);
   renderActiveCall();
+  startCallTimer();
   resetSilenceTimer();
   startSilenceWatcher();
+  showToast(`✓ ${direction === "inbound" ? "Inbound" : "Outbound"} voice call started`);
   if (recording_permitted && !isStaticMode) startOptionalAudioRecording();
 
   const lastTurn = activeCall.turns[activeCall.turns.length - 1];
@@ -217,12 +258,15 @@ async function endCurrentCall(status = "completed") {
 
 function finalizeLocalCallUI() {
   stopSilenceWatcher();
+  stopCallTimer();
   stopMic();
   setCallControlsEnabled(false);
   btnCopyLink.disabled = false;
 }
 
 function setCallControlsEnabled(enabled) {
+  btnStart.classList.toggle("hidden", enabled);
+  btnEnd.classList.toggle("hidden", !enabled);
   btnEnd.disabled = !enabled;
   btnMic.disabled = !enabled;
   btnComposerMic.disabled = !enabled;
@@ -497,7 +541,7 @@ function handleBargeInButton() {
 function toggleMic(forceInterrupt = false) {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) {
-    alert("Browser Web Speech Recognition is unavailable here. Use Chrome/Edge or type in the input box.");
+    showToast("Microphone speech recognition works in Chrome or Microsoft Edge.");
     return;
   }
   if (isListening) { stopMic(); return; }
@@ -509,14 +553,14 @@ function toggleMic(forceInterrupt = false) {
   recognition.interimResults = false;
   isListening = true;
   setWaveformState("listening");
-  btnMic.textContent = "🛑 Listening... Click to Stop";
+  btnMic.textContent = "🛑 Stop";
   recognition.onresult = async (event) => {
     const transcript = event.results[0][0].transcript;
-    isListening = false; setWaveformState("idle"); btnMic.textContent = "🎙️ Hold / Click to Speak";
+    isListening = false; setWaveformState("idle"); btnMic.textContent = "🎙️ Speak";
     if (transcript) await sendCustomerTurn(transcript, interrupted);
   };
-  recognition.onerror = () => { isListening = false; setWaveformState("idle"); btnMic.textContent = "🎙️ Hold / Click to Speak"; };
-  recognition.onend = () => { isListening = false; setWaveformState("idle"); btnMic.textContent = "🎙️ Hold / Click to Speak"; };
+  recognition.onerror = () => { isListening = false; setWaveformState("idle"); btnMic.textContent = "🎙️ Speak"; };
+  recognition.onend = () => { isListening = false; setWaveformState("idle"); btnMic.textContent = "🎙️ Speak"; };
   recognition.start();
 }
 
@@ -524,13 +568,13 @@ function stopMic() {
   if (recognition) { try { recognition.stop(); } catch {} }
   isListening = false;
   setWaveformState("idle");
-  btnMic.textContent = "🎙️ Hold / Click to Speak";
+  btnMic.textContent = "🎙️ Speak";
 }
 
 async function runAutoDemoWalkthrough() {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   btnAutoDemo.disabled = true;
-  btnAutoDemo.textContent = "🎬 Demo Running...";
+  btnAutoDemo.textContent = "⏳ Running Demo...";
   try {
     switchTab("simulator");
     document.getElementById("sim-direction").value = "outbound";
@@ -564,7 +608,7 @@ async function runAutoDemoWalkthrough() {
     if (activeCall?.id) await inspectCall(activeCall.id);
   } finally {
     btnAutoDemo.disabled = false;
-    btnAutoDemo.textContent = "🎬 Auto-Play Demo";
+    btnAutoDemo.textContent = "▶ Auto-Play Demo";
   }
 }
 
@@ -711,7 +755,7 @@ async function inspectCall(callId) {
     const base = window.location.href.split("?")[0];
     const url = isStaticMode ? `${base}?call=${call.id}` : `${window.location.origin}/call/${call.id}`;
     navigator.clipboard?.writeText(url);
-    alert(`Direct link copied:\n${url}`);
+    showToast(`✓ Direct link copied (${call.id})`);
   };
   const audioHtml = call.audio_filename && !isStaticMode
     ? `<p><strong>Permitted Audio Recording:</strong><br><audio controls src="/api/calls/${call.id}/audio"></audio></p>`
