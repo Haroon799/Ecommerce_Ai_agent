@@ -106,9 +106,20 @@
             <div class="transcript-log" id="live-transcript">
               <div class="empty-state">Start an inbound shopping inquiry or outbound cart-recovery call with Tara (VeloraCart AI Concierge) in English, Tamil, or Hindi.</div>
             </div>
-            <form class="chat-input-bar" id="turn-form">
-              <input id="turn-input" type="text" placeholder="Type or speak in English, Tamil (தமிழ் / Tanglish), or Hindi (हिन्दी / Hinglish)..." disabled />
-              <button class="btn btn-primary" id="btn-send-turn" type="submit" disabled>Send</button>
+            <div class="suggestions-tray" id="suggestions-tray" aria-label="Suggested replies"></div>
+            <form class="composer-box" id="turn-form">
+              <div class="composer-top">
+                <input id="turn-input" type="text" placeholder="Message Tara in English, Tamil (தமிழ்), or Hindi (हिन्दी)..." disabled />
+                <button class="composer-icon-btn" id="btn-composer-mic" type="button" title="Speak via microphone" disabled>🎙️</button>
+                <button class="composer-send-btn" id="btn-send-turn" type="submit" title="Send message" disabled>↑</button>
+              </div>
+              <div class="composer-footer">
+                <span class="composer-stage" id="composer-stage-label">✨ Ready to start call</span>
+                <div class="composer-actions">
+                  <button class="mini-action-btn" id="btn-mini-lang" type="button" disabled>⚡ Switch Lang</button>
+                  <button class="mini-action-btn" id="btn-mini-end" type="button" disabled>✓ Confirm &amp; End</button>
+                </div>
+              </div>
             </form>
           </div>
 

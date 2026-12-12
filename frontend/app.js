@@ -67,6 +67,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     switchTab("dashboard");
     await inspectCall(targetCallId);
   }
+  renderDynamicSuggestions();
   loadScenarios();
 });
 
@@ -96,6 +97,9 @@ const btnMic = document.getElementById("btn-mic-toggle");
 const btnInterrupt = document.getElementById("btn-interrupt");
 const btnSilence = document.getElementById("btn-silence");
 const btnAutoDemo = document.getElementById("btn-auto-demo");
+const btnComposerMic = document.getElementById("btn-composer-mic");
+const btnMiniLang = document.getElementById("btn-mini-lang");
+const btnMiniEnd = document.getElementById("btn-mini-end");
 const turnInput = document.getElementById("turn-input");
 const btnSendTurn = document.getElementById("btn-send-turn");
 
@@ -104,6 +108,17 @@ btnEnd.addEventListener("click", () => endCurrentCall("completed"));
 btnSilence.addEventListener("click", triggerSilenceEvent);
 btnInterrupt.addEventListener("click", handleBargeInButton);
 btnMic.addEventListener("click", toggleMic);
+btnComposerMic.addEventListener("click", toggleMic);
+btnMiniLang.addEventListener("click", () => {
+  if (!activeCall || activeCall.status !== "active") return;
+  const nextMap = {
+    en: "Can we please speak in Tamil?",
+    ta: "कृपया अब हिन्दी में बात करें।",
+    hi: "Please switch to English now.",
+  };
+  sendCustomerTurn(nextMap[activeCall.active_language] || nextMap.en, isSpeaking);
+});
+btnMiniEnd.addEventListener("click", () => endCurrentCall("completed"));
 btnAutoDemo.addEventListener("click", runAutoDemoWalkthrough);
 btnCopyLink.addEventListener("click", () => {
   if (!activeCall) return;
@@ -208,11 +223,15 @@ function finalizeLocalCallUI() {
 function setCallControlsEnabled(enabled) {
   btnEnd.disabled = !enabled;
   btnMic.disabled = !enabled;
+  btnComposerMic.disabled = !enabled;
+  btnMiniLang.disabled = !enabled;
+  btnMiniEnd.disabled = !enabled;
   btnInterrupt.disabled = !enabled;
   btnSilence.disabled = !enabled;
   turnInput.disabled = !enabled;
   btnSendTurn.disabled = !enabled;
   btnCopyLink.disabled = !activeCall;
+  renderDynamicSuggestions();
 }
 
 function renderActiveCall() {
@@ -276,6 +295,143 @@ function renderActiveCall() {
   revList.innerHTML = revs.length
     ? revs.map((r) => `<li><strong>${escapeHtml(r.field)}</strong>: ${escapeHtml(String(r.old || "none"))} → ${escapeHtml(String(r.new))} (${escapeHtml(r.reason)})</li>`).join("")
     : `<li class="muted">No mid-call revisions yet.</li>`;
+  renderDynamicSuggestions();
+}
+
+function getStageSuggestions() {
+  if (!activeCall) {
+    return {
+      stage: "✨ Ready to start shopping call",
+      items: [
+        { label: "Start an inbound shopping call in English", action: () => { document.getElementById("sim-direction").value = "inbound"; document.getElementById("sim-language").value = "en"; startCall(); } },
+        { label: "Start an outbound cart-recovery call in Tamil (தமிழ்)", action: () => { document.getElementById("sim-direction").value = "outbound"; document.getElementById("sim-language").value = "ta"; startCall(); } },
+        { label: "Start a Hindi (हिन्दी) consultation", action: () => { document.getElementById("sim-direction").value = "inbound"; document.getElementById("sim-language").value = "hi"; startCall(); } },
+      ],
+    };
+  }
+  if (activeCall.status !== "active") {
+    return {
+      stage: `✨ Call ${activeCall.status} (${activeCall.qualification_status})`,
+      items: [
+        { label: "Start a follow-up call (test returning shopper memory)", action: () => startCall() },
+        { label: "Open Call Analytics & inspect this transcript", action: () => { switchTab("dashboard"); inspectCall(activeCall.id); } },
+      ],
+    };
+  }
+
+  const lang = activeCall.active_language || "en";
+  const lead = activeCall.lead || {};
+  const pending = activeCall.pending_clarification;
+
+  if (pending?.type === "budget") {
+    return {
+      stage: "✨ Stage: Clarifying Budget Contradiction",
+      items: [
+        { label: "Sorry, please record ₹52,000 as my budget", text: "Sorry, please record 52000 as my budget." },
+        { label: "Actually keep ₹60,000 and call me tomorrow 11 AM", text: "Keep 60000 and call me tomorrow at 11 AM." },
+      ],
+    };
+  }
+  if (pending?.type === "interest") {
+    return {
+      stage: "✨ Stage: Confirming Delivery / Opt-Out",
+      items: [
+        { label: "Yes, please schedule the callback for Friday evening", text: "Yes, please schedule the callback for Friday evening." },
+        { label: "No thanks, please close the reminder politely", text: "No thanks, please close it." },
+      ],
+    };
+  }
+  if (!lead.customer_name) {
+    const byLang = {
+      en: [
+        { label: "My name is Karthik, I am looking for a laptop under ₹55,000", text: "My name is Karthik, I am looking for a laptop under 55000." },
+        { label: "Can we speak in Tamil? (தமிழில் பேசலாம்)", text: "Can we speak in Tamil?" },
+      ],
+      ta: [
+        { label: "என் பெயர் பிரியா, 50 ஆயிரம் பட்ஜெட்டில் லேப்டாப் வேண்டும்", text: "என் பெயர் பிரியா, எனக்கு 50 ஆயிரம் பட்ஜெட்டில் லேப்டாப் வேண்டும்." },
+        { label: "Please switch to English", text: "Please switch to English." },
+      ],
+      hi: [
+        { label: "मेरा नाम राहुल है, मुझे 25 हजार में स्मार्टफोन चाहिए", text: "मेरा नाम राहुल है, मुझे 25 हजार में स्मार्टफोन चाहिए।" },
+        { label: "Please switch to English", text: "Please switch to English." },
+      ],
+    };
+    return { stage: "✨ Stage 1/4: Shopper Greeting & Name", items: byLang[lang] || byLang.en };
+  }
+  if (!lead.requirement) {
+    const byLang = {
+      en: [
+        { label: "I want a Laptop under ₹55,000", text: "I want a laptop under 55000." },
+        { label: "Show me Smart TV & Appliances around ₹40,000", text: "Show me a smart TV appliance around 40000." },
+        { label: "Looking for Fashion & Sneakers around ₹6,000", text: "I am looking for fashion sneakers and jackets around 6000." },
+      ],
+      ta: [
+        { label: "எனக்கு 50 ஆயிரத்தில் லேப்டாப் வேண்டும்", text: "எனக்கு 50 ஆயிரம் பட்ஜெட்டில் லேப்டாப் வேண்டும்." },
+        { label: "40 ஆயிரத்தில் ஸ்மார்ட் டிவி காட்டுங்கள்", text: "எனக்கு 40 ஆயிரத்தில் டிவி வேண்டும்." },
+      ],
+      hi: [
+        { label: "मुझे 42 हजार का स्मार्ट टीवी चाहिए", text: "मुझे 42 हजार का स्मार्ट टीवी चाहिए।" },
+        { label: "मुझे 25 हजार में स्मार्टफोन चाहिए", text: "मुझे 25 हजार में स्मार्टफोन चाहिए।" },
+      ],
+    };
+    return { stage: "✨ Stage 2/4: Product Category Discovery", items: byLang[lang] || byLang.en };
+  }
+  if (!lead.budget_raw) {
+    return {
+      stage: "✨ Stage 3/4: Budget & Promo Matching",
+      items: [
+        { label: "My budget is around ₹55,000", text: "My budget is around 55000." },
+        { label: "What promo discount codes are available?", text: "What discount promo code is available?" },
+      ],
+    };
+  }
+  if (!lead.preferred_callback_time) {
+    const byLang = {
+      en: [
+        { label: "I am ready to buy—call me tomorrow at 11 AM", text: "I am very interested to buy. Call me tomorrow at 11 AM." },
+        { label: "Actually I changed my mind, show me Smart TV appliances instead", text: "Actually I changed my mind, I want a smart TV appliance for 42000 instead." },
+      ],
+      ta: [
+        { label: "நிச்சயமாக வாங்க விரும்புகிறேன், நாளை காலை 10 மணிக்கு அழைக்கவும்", text: "நிச்சயமாக வாங்க விரும்புகிறேன். நாளை காலை 10 மணிக்கு அழைக்கவும்." },
+        { label: "இல்லை, எனக்கு 42 ஆயிரத்தில் டிவி வேண்டும்", text: "இல்லை, எனக்கு 42 ஆயிரத்தில் டிவி வேண்டும்." },
+      ],
+      hi: [
+        { label: "हाँ बिल्कुल, कल शाम 5 बजे कॉल करें", text: "हाँ बिल्कुल, बहुत रुचि है। कल शाम 5 बजे कॉल करें।" },
+        { label: "बाय द वे, आज क्रिकेट स्कोर क्या है? (Off-topic)", text: "By the way, what is the cricket score today?" },
+      ],
+    };
+    return { stage: "✨ Stage 4/4: Delivery Slot & Cart Lock", items: byLang[lang] || byLang.en };
+  }
+  return {
+    stage: "✨ Stage: Qualified Wrap-Up Ready",
+    items: [
+      { label: "Confirm my voice-cart promo and end the call", action: () => endCurrentCall("completed") },
+      { label: "Wait, change my category to Workspace Furniture (₹28,000)", text: "Actually I changed my mind, I want an ergonomic chair and desk for 28000 instead." },
+      { label: "What is the cricket score today? (Test off-topic steering)", text: "By the way, what is the cricket score today?" },
+    ],
+  };
+}
+
+function renderDynamicSuggestions() {
+  const tray = document.getElementById("suggestions-tray");
+  const stageLabel = document.getElementById("composer-stage-label");
+  if (!tray || !stageLabel) return;
+  const { stage, items } = getStageSuggestions();
+  stageLabel.textContent = stage;
+  tray.innerHTML = "";
+  items.forEach((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "suggestion-row";
+    btn.innerHTML = `<span class="suggestion-arrow">↳</span><span>${escapeHtml(item.label)}</span>`;
+    btn.addEventListener("click", () => {
+      if (item.action) { item.action(); return; }
+      const interrupted = isSpeaking;
+      if (interrupted) stopTTS();
+      sendCustomerTurn(item.text, interrupted);
+    });
+    tray.appendChild(btn);
+  });
 }
 
 function speakText(text, lang) {
