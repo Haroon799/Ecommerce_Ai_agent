@@ -57,6 +57,7 @@ function switchTab(tabName) {
   document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
   if (tabName === "dashboard") loadDashboard();
+  if (tabName === "calls") loadCallsTable();
   if (tabName === "scenarios") loadScenarios();
   if (tabName === "rules") loadRulesEditor();
 }
@@ -97,9 +98,11 @@ window.addEventListener("DOMContentLoaded", async () => {
   const queryCall = new URLSearchParams(window.location.search).get("call");
   const targetCallId = pathMatch?.[1] || queryCall;
   if (targetCallId) {
-    switchTab("dashboard");
+    switchTab("calls");
     await inspectCall(targetCallId);
   }
+  initHeatmapToggle();
+  loadDashboard();
   renderDynamicSuggestions();
   loadScenarios();
 });
@@ -360,7 +363,7 @@ function getStageSuggestions() {
       stage: `✨ Call ${activeCall.status} (${activeCall.qualification_status})`,
       items: [
         { label: "Start a follow-up call (test returning shopper memory)", action: () => startCall() },
-        { label: "Open Call Analytics & inspect this transcript", action: () => { switchTab("dashboard"); inspectCall(activeCall.id); } },
+        { label: "Open Call Logs & inspect this transcript", action: () => { switchTab("calls"); inspectCall(activeCall.id); } },
       ],
     };
   }
@@ -603,12 +606,12 @@ async function runAutoDemoWalkthrough() {
     await triggerSilenceEvent();
     await sleep(1400);
 
-    switchTab("dashboard");
-    await loadDashboard();
+    switchTab("calls");
+    await loadCallsTable();
     if (activeCall?.id) await inspectCall(activeCall.id);
   } finally {
     btnAutoDemo.disabled = false;
-    btnAutoDemo.textContent = "▶ Auto-Play Demo";
+    btnAutoDemo.textContent = "▶ AUTO-PLAY DEMO";
   }
 }
 
@@ -680,34 +683,82 @@ document.getElementById("btn-close-inspector").addEventListener("click", () => {
   document.getElementById("call-inspector").classList.add("hidden");
 });
 
+function initHeatmapToggle() {
+  document.querySelectorAll("#heatmap-toggle .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#heatmap-toggle .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderHeatmap(btn.dataset.range || "monthly");
+    });
+  });
+  renderHeatmap("monthly");
+}
+
+function renderHeatmap(range = "monthly") {
+  const grid = document.getElementById("execution-heatmap");
+  if (!grid) return;
+  const seedOffset = range === "hourly" ? 3 : range === "daily" ? 7 : 11;
+  const cells = [];
+  for (let i = 0; i < 7 * 33; i += 1) {
+    const val = ((i * 17 + seedOffset * 13 + (i % 7) * 5) % 10);
+    const lvl = val >= 8 ? "heat-l3" : val >= 5 ? "heat-l2" : val >= 2 ? "heat-l1" : "";
+    cells.push(`<span class="heat-cell ${lvl}" title="Execution density"></span>`);
+  }
+  grid.innerHTML = cells.join("");
+}
+
 async function loadDashboard() {
   const analytics = await api("/api/analytics");
   const kpis = [
-    ["Total Calls", analytics.total_calls],
-    ["Inbound / Outbound", `${analytics.inbound_calls} / ${analytics.outbound_calls}`],
-    ["Conversion Qualification", `${analytics.qualification_rate_pct}%`],
-    ["Avg Duration", `${analytics.avg_duration_sec}s`],
-    ["Failed Calls", analytics.failed_calls],
-    ["Interruptions Handled", analytics.total_interruptions],
+    ["TOTAL CALLS", `+${analytics.inbound_calls} in / ${analytics.outbound_calls} out`, "mint", analytics.total_calls],
+    ["QUALIFICATION RATE", analytics.qualification_rate_pct >= 50 ? "High intent" : "Active funnel", "mint", `${analytics.qualification_rate_pct}%`],
+    ["AVG. DURATION", "Fast response", "mint", `${analytics.avg_duration_sec} s`],
+    ["ACTIVE / FAILED", `${analytics.failed_calls} failed · ${analytics.total_interruptions} barge-in`, analytics.failed_calls ? "neutral" : "mint", `${Math.max(0, analytics.total_calls - analytics.failed_calls)} / ${analytics.total_calls}`],
   ];
   document.getElementById("kpi-grid").innerHTML = kpis
-    .map(([label, val]) => `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value">${val}</div></div>`)
+    .map(([label, badge, cls, val]) => `<div class="kpi-card"><div class="kpi-label">${label}</div><span class="kpi-badge ${cls}">${badge}</span><div class="kpi-value">${val}</div></div>`)
     .join("");
 
-  renderBarChart("chart-qual", analytics.qualification_breakdown, "#10b981");
-  renderBarChart("chart-fail", analytics.failure_reasons, "#ef4444");
-  renderBarChart("chart-lang", analytics.language_breakdown, "#7c3aed");
-  renderBarChart("chart-prod", analytics.product_breakdown, "#ec4899");
+  const langTotal = Math.max(1, (analytics.language_breakdown?.en || 0) + (analytics.language_breakdown?.ta || 0) + (analytics.language_breakdown?.hi || 0));
+  const langSummary = document.getElementById("lang-summary-meta");
+  if (langSummary) langSummary.textContent = `${analytics.language_breakdown?.multilingual_switched || 0} mid-call switches`;
+
+  renderBarChart("chart-lang", {
+    "English (en-IN)": analytics.language_breakdown?.en || 0,
+    "Tamil — தமிழ் (ta-IN)": analytics.language_breakdown?.ta || 0,
+    "Hindi — हिन्दी (hi-IN)": analytics.language_breakdown?.hi || 0,
+  }, "#e69214", langTotal);
+  renderRankedCategories("chart-prod", analytics.product_breakdown);
+  renderBarChart("chart-qual", analytics.qualification_breakdown, "#e69214");
+  renderBarChart("chart-fail", analytics.failure_reasons, "#d93838");
   await loadCallsTable();
 }
 
-function renderBarChart(containerId, dataMap, color) {
+function renderRankedCategories(containerId, dataMap) {
   const el = document.getElementById(containerId);
-  const entries = Object.entries(dataMap || {});
-  if (!entries.length) { el.innerHTML = `<div class="muted">No records yet.</div>`; return; }
-  const maxVal = Math.max(1, ...entries.map(([, v]) => v));
+  if (!el) return;
+  const entries = Object.entries(dataMap || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  if (!entries.length) { el.innerHTML = `<div class="mono-muted">No category calls yet.</div>`; return; }
+  const total = Math.max(1, entries.reduce((acc, [, v]) => acc + v, 0));
+  const icons = ["💻", "📺", "👟", "✨", "🪑"];
   el.innerHTML = entries
-    .map(([k, v]) => `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(k)}</span><strong>${v}</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.round((v / maxVal) * 100)}%;background:${color}"></div></div></div>`)
+    .map(([k, v], idx) => {
+      const pct = Math.round((v / total) * 100);
+      return `<div class="rank-item"><div class="rank-icon">${icons[idx % icons.length]}</div><div class="bar-row"><div class="bar-head"><span>${escapeHtml(k)}</span><strong>${pct}% (${v})</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div></div>`;
+    })
+    .join("");
+}
+
+function renderBarChart(containerId, dataMap, color, customTotal = null) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const entries = Object.entries(dataMap || {});
+  if (!entries.length) { el.innerHTML = `<div class="mono-muted">None recorded</div>`; return; }
+  const maxVal = customTotal || Math.max(1, ...entries.map(([, v]) => v));
+  el.innerHTML = entries
+    .map(([k, v]) => {
+      const pct = Math.round((v / maxVal) * 100);
+      return `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(k)}</span><strong>${v}</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+    })
     .join("");
 }
 
@@ -740,7 +791,7 @@ async function loadCallsTable() {
         <td><span class="badge ${statusBadge}">${escapeHtml(c.status)}</span></td>
         <td>${escapeHtml(c.qualification_status)} (${c.qualification_score})</td>
         <td>${escapeHtml(c.failure_reason || c.next_action)}</td>
-        <td><button class="btn btn-ghost" onclick="inspectCall('${c.id}')">View</button></td>
+        <td><button class="btn-outline-sm" onclick="inspectCall('${c.id}')">View</button></td>
       </tr>`;
     })
     .join("");
@@ -791,12 +842,12 @@ function renderScenarios(items) {
     .map((s) => {
       const badgeCls = s.passed === true ? "badge-pass" : s.passed === false ? "badge-fail" : "badge-info";
       const badgeTxt = s.passed === true ? "PASS" : s.passed === false ? "FAIL" : "READY";
-      const inspectBtn = s.call_id ? `<button class="btn btn-ghost" onclick="switchTab('dashboard'); inspectCall('${s.call_id}')">Inspect Call</button>` : "";
+      const inspectBtn = s.call_id ? `<button class="btn-outline-sm" onclick="switchTab('calls'); inspectCall('${s.call_id}')">Inspect Call</button>` : "";
       return `<div class="scenario-card">
-        <div class="card-header"><strong>${escapeHtml(s.id)}: ${escapeHtml(s.title)}</strong><span class="badge ${badgeCls}">${badgeTxt}</span></div>
-        <div class="muted">${escapeHtml(s.description)}</div>
-        <div class="btn-row"><button class="btn btn-primary" onclick="runSingleScenario('${s.id}')">▶ Run</button>${inspectBtn}</div>
-        ${s.details ? `<div class="muted">${escapeHtml(s.details)}</div>` : ""}
+        <div class="studio-card-head"><strong>${escapeHtml(s.id)}: ${escapeHtml(s.title)}</strong><span class="status-pill ${badgeCls}">${badgeTxt}</span></div>
+        <div class="mono-muted">${escapeHtml(s.description)}</div>
+        <div class="btn-row-compact"><button class="btn-charcoal" onclick="runSingleScenario('${s.id}')">▶ Run</button>${inspectBtn}</div>
+        ${s.details ? `<div class="mono-muted">${escapeHtml(s.details)}</div>` : ""}
       </div>`;
     })
     .join("");
@@ -807,7 +858,7 @@ async function runSingleScenario(id) {
   const banner = document.getElementById("scenario-summary-banner");
   banner.classList.remove("hidden");
   banner.textContent = `${res.id} (${res.title}): ${res.passed ? "PASSED" : "FAILED"} — ${res.details}`;
-  if (res.call_id) { switchTab("dashboard"); await inspectCall(res.call_id); }
+  if (res.call_id) { switchTab("calls"); await inspectCall(res.call_id); }
 }
 window.runSingleScenario = runSingleScenario;
 window.switchTab = switchTab;

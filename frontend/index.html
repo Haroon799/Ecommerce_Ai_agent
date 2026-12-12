@@ -6,348 +6,405 @@
   <title>VeloraCart — Multilingual E-Commerce AI Voice Concierge</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-badge" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+  <div class="showcase-stage">
+    <div class="app-frame">
+      <!-- LEFT DARK SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">V</div>
+          <span class="brand-wordmark">VELORACART</span>
         </div>
-        <div>
-          <h1>VeloraCart AI</h1>
-          <p>Multilingual Voice Commerce • English • தமிழ் • हिन्दी</p>
+
+        <nav class="sidebar-nav" role="tablist">
+          <div class="nav-group-label">Main</div>
+          <button class="tab-btn active" data-tab="dashboard">
+            <span class="nav-ico">⊞</span><span>DASHBOARD</span>
+          </button>
+          <button class="tab-btn" data-tab="simulator">
+            <span class="nav-ico">🎙</span><span>VOICE STUDIO</span>
+          </button>
+          <button class="tab-btn" data-tab="calls">
+            <span class="nav-ico">📊</span><span>CALL LOGS</span>
+          </button>
+
+          <div class="nav-group-label">Configuration</div>
+          <button class="tab-btn" data-tab="rules">
+            <span class="nav-ico">★</span><span>MODELS &amp; RULES</span>
+          </button>
+          <button class="tab-btn" data-tab="scenarios">
+            <span class="nav-ico">📄</span><span>SCENARIOS (18)</span>
+          </button>
+          <button class="tab-btn" data-tab="architecture">
+            <span class="nav-ico">🔌</span><span>ARCHITECTURE</span>
+          </button>
+
+          <div class="nav-group-label">Workspace</div>
+          <button class="nav-action-btn" id="btn-auto-demo">
+            <span class="nav-ico">▶</span><span>AUTO-PLAY DEMO</span>
+          </button>
+          <a class="nav-action-btn" href="https://github.com/Haroon799/Ecommerce_Ai_agent" target="_blank" rel="noopener">
+            <span class="nav-ico">📁</span><span>GITHUB REPO</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-card">
+            <div class="user-avatar">TC</div>
+            <div class="user-meta">
+              <strong>TARA CONCIERGE</strong>
+              <span id="server-health-pill">EN • TA • HI Ready</span>
+            </div>
+          </div>
+          <button class="btn-upgrade" onclick="switchTab('simulator')">OPEN VOICE STUDIO</button>
         </div>
-      </div>
+      </aside>
 
-      <nav class="nav-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="simulator">Voice Studio</button>
-        <button class="tab-btn" data-tab="dashboard">Analytics</button>
-        <button class="tab-btn" data-tab="scenarios">Test Suite (18)</button>
-        <button class="tab-btn" data-tab="rules">Rules &amp; Promos</button>
-        <button class="tab-btn" data-tab="architecture">Architecture</button>
-      </nav>
+      <!-- RIGHT PURE WHITE BENTO CANVAS -->
+      <main class="canvas">
+        <!-- TAB 1: SYNAPSE-STYLE BENTO DASHBOARD -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <div class="kpi-bento-row" id="kpi-grid"></div>
 
-      <div class="topbar-actions">
-        <button class="btn btn-demo-sm" id="btn-auto-demo" title="Auto-play a full successful + failed demo">▶ Auto-Play Demo</button>
-        <span class="pill pill-live" id="server-health-pill">● Ready</span>
-      </div>
-    </header>
-
-    <main class="main-content">
-      <!-- TAB 1: VOICE STUDIO -->
-      <section id="tab-simulator" class="tab-panel active">
-        <div class="sim-grid">
-          <!-- LEFT: CALL STUDIO CONTROLS -->
-          <aside class="card panel-left">
-            <div class="card-header">
-              <div>
-                <h2>Call Studio</h2>
-                <span class="subtext">Inbound &amp; cart-recovery simulation</span>
+          <div class="bento-section heatmap-section">
+            <div class="bento-head">
+              <span class="mono-title">EXECUTION ACTIVITY</span>
+              <div class="seg-toggle" id="heatmap-toggle">
+                <button type="button" class="seg-btn" data-range="hourly">Hourly</button>
+                <button type="button" class="seg-btn" data-range="daily">Daily</button>
+                <button type="button" class="seg-btn active" data-range="monthly">Monthly</button>
               </div>
-              <span class="badge" id="call-status-badge">Idle</span>
+            </div>
+            <div class="heatmap-grid" id="execution-heatmap"></div>
+            <div class="heatmap-months">
+              <span>FEB</span><span>MAR</span><span>APR</span><span>MAY</span><span>JUN</span><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span>
+            </div>
+          </div>
+
+          <div class="bento-split-row">
+            <div class="bento-stack-col">
+              <div class="bento-cell">
+                <div class="bento-head">
+                  <span class="mono-title">CHANNEL &amp; LANGUAGE USAGE</span>
+                  <span class="mono-muted" id="lang-summary-meta">3 active locales</span>
+                </div>
+                <div id="chart-lang" class="amber-bars"></div>
+              </div>
+
+              <div class="bento-cell">
+                <div class="bento-head">
+                  <span class="mono-title">RULES AND SKILLS</span>
+                </div>
+                <div class="skill-links">
+                  <button type="button" class="skill-pill" onclick="switchTab('rules')">
+                    <span class="mono-file">qualification-rules.json</span>
+                    <span class="skill-ext">Config ↗</span>
+                  </button>
+                  <button type="button" class="skill-pill" onclick="switchTab('architecture')">
+                    <span class="mono-file">multilingual-voice-flow.md</span>
+                    <span class="skill-ext">Docs ↗</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div class="voice-stage-card">
-              <div class="voice-stage-top">
-                <div class="avatar-ring" id="agent-avatar-ring">
-                  <div class="avatar-core">T</div>
+            <div class="bento-cell">
+              <div class="bento-head">
+                <span class="mono-title">MOST POPULAR CATEGORIES &amp; OUTCOMES</span>
+                <div class="btn-row-compact">
+                  <button class="btn-outline-sm" id="btn-refresh-dash">↻ Refresh</button>
+                  <button class="btn-outline-sm" id="btn-export-csv">CSV</button>
+                  <button class="btn-outline-sm" id="btn-export-json">JSON</button>
                 </div>
-                <div class="voice-identity">
-                  <strong>Tara • Shopping Concierge</strong>
-                  <span id="active-lang-label">English (en-IN)</span>
+              </div>
+              <div id="chart-prod" class="ranked-list"></div>
+              <div class="sub-divider"></div>
+              <div class="mini-split">
+                <div>
+                  <span class="mono-sub">QUALIFICATION</span>
+                  <div id="chart-qual" class="amber-bars compact"></div>
                 </div>
-                <div class="call-timer" id="call-timer-label">00:00</div>
-              </div>
-              <div class="waveform-strip" id="voice-waveform" aria-hidden="true"></div>
-              <div class="voice-primary-actions">
-                <button class="btn btn-primary btn-full" id="btn-start-call">Start Voice Call</button>
-                <button class="btn btn-danger btn-full hidden" id="btn-end-call" disabled>End Call</button>
-              </div>
-              <div class="voice-secondary-actions">
-                <button class="btn btn-accent" id="btn-mic-toggle" disabled>🎙️ Speak</button>
-                <button class="btn btn-warning" id="btn-interrupt" disabled>✋ Interrupt</button>
-                <button class="btn btn-ghost" id="btn-copy-link" disabled>🔗 Share</button>
+                <div>
+                  <span class="mono-sub">FAILURE REASONS</span>
+                  <div id="chart-fail" class="amber-bars compact"></div>
+                </div>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div class="form-grid">
-              <label>
-                <span>Call Direction</span>
-                <select id="sim-direction">
-                  <option value="inbound">Inbound (Shopper Calls Store)</option>
-                  <option value="outbound">Outbound (Cart Recovery Call)</option>
+        <!-- TAB 2: VOICE STUDIO -->
+        <section id="tab-simulator" class="tab-panel">
+          <div class="studio-grid">
+            <div class="studio-left">
+              <div class="studio-card-head">
+                <span class="mono-title">VOICE STUDIO</span>
+                <span class="status-pill" id="call-status-badge">Idle</span>
+              </div>
+
+              <div class="voice-orb-box">
+                <div class="voice-orb-row">
+                  <div class="avatar-ring" id="agent-avatar-ring">
+                    <div class="avatar-core">T</div>
+                  </div>
+                  <div class="voice-id">
+                    <strong>Tara • Shopping Concierge</strong>
+                    <span id="active-lang-label">English (en-IN)</span>
+                  </div>
+                  <span class="mono-timer" id="call-timer-label">00:00</span>
+                </div>
+                <div class="waveform-strip" id="voice-waveform" aria-hidden="true"></div>
+                <div class="studio-btn-stack">
+                  <button class="btn-charcoal" id="btn-start-call">Start Voice Call</button>
+                  <button class="btn-danger hidden" id="btn-end-call" disabled>End Call</button>
+                </div>
+                <div class="studio-btn-3">
+                  <button class="btn-soft" id="btn-mic-toggle" disabled>🎙️ Speak</button>
+                  <button class="btn-soft" id="btn-interrupt" disabled>✋ Interrupt</button>
+                  <button class="btn-soft" id="btn-copy-link" disabled>🔗 Share</button>
+                </div>
+              </div>
+
+              <div class="form-stack">
+                <label>
+                  <span>CALL DIRECTION</span>
+                  <select id="sim-direction">
+                    <option value="inbound">Inbound (Shopper Calls Store)</option>
+                    <option value="outbound">Outbound (Cart Recovery)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>STARTING LANGUAGE</span>
+                  <select id="sim-language">
+                    <option value="en">English (en-IN)</option>
+                    <option value="ta">Tamil — தமிழ் (ta-IN)</option>
+                    <option value="hi">Hindi — हिन्दी (hi-IN)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>SHOPPER PHONE</span>
+                  <input id="sim-phone" type="text" value="+91-9840556677" />
+                </label>
+              </div>
+
+              <div class="toggle-stack">
+                <label class="switch-row"><span>Permitted Audio Sample</span><input id="sim-consent" type="checkbox" checked /></label>
+                <label class="switch-row"><span>Auto-Speak TTS</span><input type="checkbox" id="auto-tts" checked /></label>
+                <label class="switch-row"><span>8s Silence Watch (<strong id="silence-timer-label">0s/8s</strong>)</span><input type="checkbox" id="auto-silence" /></label>
+              </div>
+
+              <details class="qa-drawer">
+                <summary>QA &amp; Edge-Case Triggers</summary>
+                <div class="qa-drawer-body">
+                  <button class="btn-outline-sm" id="btn-silence" disabled>⏳ Trigger 8s Silence</button>
+                  <div class="quick-chips">
+                    <button class="chip" data-text="Hello, my name is Karthik. I want a laptop under 55000. Call me tomorrow at 11 AM.">EN: Laptop ₹55k</button>
+                    <button class="chip" data-text="தமிழில் பேசலாம். என் பெயர் பிரியா, எனக்கு 50 ஆயிரம் பட்ஜெட்டில் லேப்டாப் வேண்டும்.">TA: Tamil</button>
+                    <button class="chip" data-text="कृपया हिन्दी में बात करें। मेरा नाम राहुल है और मुझे 25 हजार में स्मार्टफोन चाहिए।">HI: Hindi</button>
+                    <button class="chip" data-text="Actually I changed my mind, I want a smart TV appliance for 40000 instead.">Switch Category</button>
+                    <button class="chip" data-text="Wait, make my budget 4000 only.">Contradiction</button>
+                    <button class="chip" data-text="By the way, what is the cricket score today?">Off-Topic</button>
+                    <button class="chip" data-text="...">Noise</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="studio-center">
+              <div class="studio-card-head">
+                <span class="mono-title">LIVE CONVERSATION</span>
+                <span class="mono-pill" id="active-call-id">Ready</span>
+              </div>
+
+              <div class="transcript-log" id="live-transcript">
+                <div class="empty-state">
+                  <strong>Start a shopping session with Tara</strong>
+                  <p>Click <em>Start Voice Call</em> or pick any suggested question below to converse in English, Tamil, or Hindi.</p>
+                </div>
+              </div>
+
+              <div class="suggestions-tray" id="suggestions-tray" aria-label="Suggested questions"></div>
+
+              <form class="composer-box" id="turn-form">
+                <div class="composer-top">
+                  <input id="turn-input" type="text" placeholder="Message Tara in English, Tamil (தமிழ்), or Hindi (हिन्दी)..." disabled />
+                  <button class="composer-icon-btn" id="btn-composer-mic" type="button" title="Speak via microphone" disabled>🎙️</button>
+                  <button class="composer-send-btn" id="btn-send-turn" type="submit" title="Send message" disabled>↑</button>
+                </div>
+                <div class="composer-footer">
+                  <span class="composer-stage" id="composer-stage-label">✨ Ready to start shopping call</span>
+                  <div class="composer-actions">
+                    <button class="mini-action-btn" id="btn-mini-lang" type="button" disabled>⚡ Switch Lang</button>
+                    <button class="mini-action-btn" id="btn-mini-end" type="button" disabled>✓ Confirm &amp; End</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="studio-right">
+              <div class="studio-card-head">
+                <span class="mono-title">SHOPPER INTELLIGENCE</span>
+                <span class="status-pill mint" id="live-qual-badge">Pending</span>
+              </div>
+
+              <div class="score-block">
+                <div class="score-head">
+                  <span class="mono-sub">BUYER INTENT SCORE</span>
+                  <strong class="mono-val" id="live-score-val">0 / 100</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="live-score-bar" style="width:0%"></div></div>
+              </div>
+
+              <div class="offer-card hidden" id="ecommerce-offer-card">
+                <div class="offer-head">
+                  <span id="offer-item">AeroBook Pro 14 OLED</span>
+                  <span class="status-pill mint" id="offer-tier">VIP Express Cart</span>
+                </div>
+                <div class="offer-headline">
+                  <span class="mono-muted">After <strong id="offer-promo">TECH10</strong></span>
+                  <strong class="offer-price" id="offer-final-price">₹49,500</strong>
+                </div>
+                <div class="offer-meta">
+                  <span id="offer-savings">Save ₹5,500 (10%)</span>
+                  <span id="offer-coins">+495 VeloraCoins</span>
+                </div>
+                <div class="offer-eta" id="offer-eta">Express 24-Hour Delivery</div>
+              </div>
+
+              <dl class="kv-list" id="live-lead-kv">
+                <div><dt>Shopper Name</dt><dd id="slot-name">—</dd></div>
+                <div><dt>Category</dt><dd id="slot-req">—</dd></div>
+                <div><dt>Target Budget</dt><dd id="slot-budget">—</dd></div>
+                <div><dt>Purchase Intent</dt><dd id="slot-interest">—</dd></div>
+                <div><dt>Delivery / Callback</dt><dd id="slot-callback">—</dd></div>
+                <div><dt>Shopper Mood</dt><dd id="slot-sentiment">Warm &amp; Ready</dd></div>
+                <div><dt>Languages</dt><dd id="slot-langs">en</dd></div>
+                <div><dt>Interruptions</dt><dd id="slot-interruptions">0</dd></div>
+                <div><dt>Next Action</dt><dd id="slot-next-action">—</dd></div>
+              </dl>
+
+              <div class="revisions-box">
+                <span class="mono-sub">CONTEXT REVISIONS</span>
+                <ul id="live-revisions"><li class="mono-muted">No mid-call revisions yet.</li></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CALL LOGS & TRANSCRIPT INSPECTOR -->
+        <section id="tab-calls" class="tab-panel">
+          <div class="bento-cell">
+            <div class="bento-head">
+              <span class="mono-title">SHOPPING CALL LOGS</span>
+              <div class="filter-bar">
+                <input id="filter-search" type="search" placeholder="Search ID, phone, shopper..." />
+                <select id="filter-status">
+                  <option value="">All Statuses</option>
+                  <option value="completed">Completed</option>
+                  <option value="failed">Failed</option>
+                  <option value="active">Active</option>
                 </select>
-              </label>
-              <label>
-                <span>Starting Language</span>
-                <select id="sim-language">
-                  <option value="en">English (en-IN)</option>
-                  <option value="ta">Tamil — தமிழ் (ta-IN)</option>
-                  <option value="hi">Hindi — हिन्दी (hi-IN)</option>
+                <select id="filter-direction">
+                  <option value="">Inbound &amp; Outbound</option>
+                  <option value="inbound">Inbound</option>
+                  <option value="outbound">Outbound</option>
                 </select>
-              </label>
-              <label>
-                <span>Shopper Phone (Memory Key)</span>
-                <input id="sim-phone" type="text" value="+91-9840556677" />
-              </label>
-            </div>
-
-            <div class="toggle-list">
-              <label class="switch-row">
-                <span>Permitted Audio Sample</span>
-                <input id="sim-consent" type="checkbox" checked />
-              </label>
-              <label class="switch-row">
-                <span>Auto-Speak TTS Voice</span>
-                <input type="checkbox" id="auto-tts" checked />
-              </label>
-              <label class="switch-row">
-                <span>Live 8s Silence Watch (<strong id="silence-timer-label">0s/8s</strong>)</span>
-                <input type="checkbox" id="auto-silence" />
-              </label>
-            </div>
-
-            <details class="qa-drawer">
-              <summary>QA &amp; Edge-Case Triggers</summary>
-              <div class="qa-drawer-body">
-                <button class="btn btn-ghost btn-sm" id="btn-silence" disabled>⏳ Trigger 8s Silence Retry</button>
-                <div class="quick-chips">
-                  <button class="chip" data-text="Hello, my name is Karthik. I want a laptop under 55000. Call me tomorrow at 11 AM.">EN: Laptop ₹55k</button>
-                  <button class="chip" data-text="தமிழில் பேசலாம். என் பெயர் பிரியா, எனக்கு 50 ஆயிரம் பட்ஜெட்டில் லேப்டாப் வேண்டும்.">TA: Switch to Tamil</button>
-                  <button class="chip" data-text="कृपया हिन्दी में बात करें। मेरा नाम राहुल है और मुझे 25 हजार में स्मार्टफोन चाहिए।">HI: Switch to Hindi</button>
-                  <button class="chip" data-text="Actually I changed my mind, I want a smart TV appliance for 40000 instead.">Category Change</button>
-                  <button class="chip" data-text="Wait, make my budget 4000 only.">Budget Contradiction</button>
-                  <button class="chip" data-text="By the way, what is the cricket score today?">Off-Topic Question</button>
-                  <button class="chip" data-text="...">Unclear / Noise</button>
-                </div>
-              </div>
-            </details>
-          </aside>
-
-          <!-- CENTER: LIVE CONVERSATION & SMART COMPOSER -->
-          <section class="card transcript-card">
-            <div class="card-header">
-              <div class="conv-title-wrap">
-                <h2>Live Conversation</h2>
-                <span class="pill-subtle" id="active-call-id">Ready</span>
-              </div>
-              <span class="subtext">Professional &amp; gentle multilingual dialogue</span>
-            </div>
-
-            <div class="transcript-log" id="live-transcript">
-              <div class="empty-state">
-                <div class="empty-icon">🎙️</div>
-                <strong>Start a voice or chat session with Tara</strong>
-                <p>Click <em>Start Voice Call</em> on the left—or click any suggested prompt below to begin in English, Tamil, or Hindi.</p>
               </div>
             </div>
+            <div class="table-wrap">
+              <table class="calls-table">
+                <thead>
+                  <tr>
+                    <th>Call ID</th>
+                    <th>Direction</th>
+                    <th>Shopper</th>
+                    <th>Category &amp; Budget</th>
+                    <th>Languages</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Qualification</th>
+                    <th>Next Action / Failure</th>
+                    <th>Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="calls-tbody"></tbody>
+              </table>
+            </div>
+          </div>
 
-            <div class="suggestions-tray" id="suggestions-tray" aria-label="Suggested questions"></div>
-
-            <form class="composer-box" id="turn-form">
-              <div class="composer-top">
-                <input id="turn-input" type="text" placeholder="Message Tara in English, Tamil (தமிழ்), or Hindi (हिन्दी)..." disabled />
-                <button class="composer-icon-btn" id="btn-composer-mic" type="button" title="Speak via microphone" disabled>🎙️</button>
-                <button class="composer-send-btn" id="btn-send-turn" type="submit" title="Send message" disabled>↑</button>
+          <div class="bento-cell inspector-card hidden" id="call-inspector">
+            <div class="bento-head">
+              <span class="mono-title" id="inspector-title">CALL DETAIL</span>
+              <div class="btn-row-compact">
+                <button class="btn-outline-sm" id="btn-inspector-share">🔗 Copy Direct Link</button>
+                <button class="btn-outline-sm" id="btn-close-inspector">✕ Close</button>
               </div>
-              <div class="composer-footer">
-                <span class="composer-stage" id="composer-stage-label">✨ Ready to start shopping call</span>
-                <div class="composer-actions">
-                  <button class="mini-action-btn" id="btn-mini-lang" type="button" disabled>⚡ Switch Lang</button>
-                  <button class="mini-action-btn" id="btn-mini-end" type="button" disabled>✓ Confirm &amp; End</button>
-                </div>
-              </div>
-            </form>
-          </section>
+            </div>
+            <div id="inspector-body"></div>
+          </div>
+        </section>
 
-          <!-- RIGHT: REAL-TIME INTELLIGENCE & OFFER CARD -->
-          <aside class="card intelligence-card">
-            <div class="card-header">
+        <!-- TAB 4: 18 SCENARIOS -->
+        <section id="tab-scenarios" class="tab-panel">
+          <div class="bento-cell">
+            <div class="bento-head">
               <div>
-                <h2>Shopper Intelligence</h2>
-                <span class="subtext">Live extraction &amp; intent scoring</span>
+                <span class="mono-title">AUTOMATED SCENARIO SUITE (18)</span>
+                <p class="mono-muted">Tests EN/TA/HI switching, barge-in, silence timeouts, contradictions, and cross-call memory.</p>
               </div>
-              <span class="badge badge-info" id="live-qual-badge">Pending</span>
+              <button class="btn-charcoal" id="btn-run-all-scenarios">▶ Run All 18 Scenarios</button>
             </div>
+            <div id="scenario-summary-banner" class="banner hidden"></div>
+            <div class="scenarios-grid" id="scenarios-grid"></div>
+          </div>
+        </section>
 
-            <div class="score-bar-wrap">
-              <div class="score-meta">
-                <span>Buyer Intent Score</span>
-                <strong id="live-score-val">0 / 100</strong>
+        <!-- TAB 5: RULES & PROMOS -->
+        <section id="tab-rules" class="tab-panel">
+          <div class="bento-cell">
+            <div class="bento-head">
+              <div>
+                <span class="mono-title">QUALIFICATION &amp; PROMO RULES</span>
+                <p class="mono-muted">Edit category minimums, promo codes, discount %, or scoring weights.</p>
               </div>
-              <div class="progress-track"><div class="progress-fill" id="live-score-bar" style="width:0%"></div></div>
+              <button class="btn-charcoal" id="btn-save-rules">Save &amp; Re-Score</button>
             </div>
+            <textarea id="rules-editor" class="code-editor" spellcheck="false"></textarea>
+            <div id="rules-save-msg" class="mono-muted"></div>
+          </div>
+        </section>
 
-            <div class="offer-card hidden" id="ecommerce-offer-card">
-              <div class="offer-head">
-                <span id="offer-item">AeroBook Pro 14 OLED</span>
-                <span class="badge badge-hot" id="offer-tier">VIP Express Cart</span>
+        <!-- TAB 6: ARCHITECTURE -->
+        <section id="tab-architecture" class="tab-panel">
+          <div class="bento-cell">
+            <div class="bento-head"><span class="mono-title">CONVERSATION FLOW ARCHITECTURE</span></div>
+            <div class="arch-flow">
+              <div class="arch-node"><strong>1. Shopper Audio In</strong><span>Web Speech API (en-IN / ta-IN / hi-IN) + Consent Audio Recording</span></div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node"><strong>2. VAD &amp; Barge-In</strong><span>Silence Ladder (8s / 16s / 24s) + Interrupt stops TTS</span></div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node"><strong>3. Multilingual NLU</strong><span>Script/Tanglish/Hinglish + Smart Cart Offer &amp; Contradiction Engine</span></div>
+              <div class="arch-arrow">→</div>
+              <div class="arch-node"><strong>4. Rule Engine &amp; DB</strong><span>Promo Rules + SQLite / Browser Storage + Bento Analytics</span></div>
+            </div>
+            <div class="share-guide-grid">
+              <div class="skill-box">
+                <strong>GitHub Pages Live Link</strong>
+                <pre>https://haroon799.github.io/Ecommerce_Ai_agent/</pre>
               </div>
-              <div class="offer-headline">
-                <span class="muted">After Promo (<strong id="offer-promo">TECH10</strong>)</span>
-                <strong id="offer-final-price">₹49,500</strong>
-              </div>
-              <div class="offer-meta">
-                <span id="offer-savings">Save ₹5,500 (10%)</span>
-                <span id="offer-coins">+495 VeloraCoins</span>
-              </div>
-              <div class="offer-eta" id="offer-eta">Express 24-Hour Delivery</div>
-            </div>
-
-            <dl class="kv-list" id="live-lead-kv">
-              <div><dt>Shopper Name</dt><dd id="slot-name">—</dd></div>
-              <div><dt>Category</dt><dd id="slot-req">—</dd></div>
-              <div><dt>Target Budget</dt><dd id="slot-budget">—</dd></div>
-              <div><dt>Purchase Intent</dt><dd id="slot-interest">—</dd></div>
-              <div><dt>Delivery / Callback</dt><dd id="slot-callback">—</dd></div>
-              <div><dt>Shopper Mood</dt><dd id="slot-sentiment">Warm &amp; Ready</dd></div>
-              <div><dt>Languages Used</dt><dd id="slot-langs">en</dd></div>
-              <div><dt>Interruptions</dt><dd id="slot-interruptions">0</dd></div>
-              <div><dt>Next Action</dt><dd id="slot-next-action">—</dd></div>
-            </dl>
-
-            <div class="revisions-box">
-              <h3>Context Revisions</h3>
-              <ul id="live-revisions"><li class="muted">No mid-call revisions yet.</li></ul>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- TAB 2: ANALYTICS DASHBOARD -->
-      <section id="tab-dashboard" class="tab-panel">
-        <div class="dash-toolbar">
-          <div>
-            <h2>E-Commerce Call Analytics</h2>
-            <p class="subtext">Qualification outcomes, failure recovery, and multilingual audit logs</p>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-ghost" id="btn-refresh-dash">↻ Refresh</button>
-            <button class="btn btn-ghost" id="btn-export-csv">⬇ Export CSV</button>
-            <button class="btn btn-ghost" id="btn-export-json">⬇ Export JSON</button>
-          </div>
-        </div>
-
-        <div class="kpi-grid" id="kpi-grid"></div>
-
-        <div class="charts-grid">
-          <div class="card"><h3>Buyer Qualification</h3><div id="chart-qual" class="bar-chart"></div></div>
-          <div class="card"><h3>Failure Reasons</h3><div id="chart-fail" class="bar-chart"></div></div>
-          <div class="card"><h3>Languages &amp; Switching</h3><div id="chart-lang" class="bar-chart"></div></div>
-          <div class="card"><h3>Category Mix</h3><div id="chart-prod" class="bar-chart"></div></div>
-        </div>
-
-        <div class="card">
-          <div class="dash-toolbar">
-            <h3>Shopping Call Records</h3>
-            <div class="filter-bar">
-              <input id="filter-search" type="search" placeholder="Search ID, phone, shopper, category..." />
-              <select id="filter-status">
-                <option value="">All Statuses</option>
-                <option value="completed">Completed</option>
-                <option value="failed">Failed</option>
-                <option value="active">Active</option>
-              </select>
-              <select id="filter-direction">
-                <option value="">Inbound &amp; Outbound</option>
-                <option value="inbound">Inbound</option>
-                <option value="outbound">Outbound</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="calls-table">
-              <thead>
-                <tr>
-                  <th>Call ID</th>
-                  <th>Direction</th>
-                  <th>Shopper</th>
-                  <th>Category &amp; Budget</th>
-                  <th>Languages</th>
-                  <th>Duration</th>
-                  <th>Status</th>
-                  <th>Qualification</th>
-                  <th>Next Action / Failure</th>
-                  <th>Inspect</th>
-                </tr>
-              </thead>
-              <tbody id="calls-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card inspector-card hidden" id="call-inspector">
-          <div class="card-header">
-            <h3 id="inspector-title">Call Detail</h3>
-            <div class="btn-row">
-              <button class="btn btn-ghost" id="btn-inspector-share">🔗 Copy Direct Link</button>
-              <button class="btn btn-ghost" id="btn-close-inspector">✕ Close</button>
-            </div>
-          </div>
-          <div id="inspector-body"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: 18 SCENARIOS LAB -->
-      <section id="tab-scenarios" class="tab-panel">
-        <div class="dash-toolbar">
-          <div>
-            <h2>Automated E-Commerce Scenario Suite (18 Scenarios)</h2>
-            <p class="subtext">Verifies inbound/outbound shopping &amp; cart recovery, EN/TA/HI switching, barge-in, silence timeouts, contradictions, and cross-call memory.</p>
-          </div>
-          <button class="btn btn-primary" id="btn-run-all-scenarios">▶ Run All 18 Scenarios</button>
-        </div>
-        <div id="scenario-summary-banner" class="banner hidden"></div>
-        <div class="scenarios-grid" id="scenarios-grid"></div>
-      </section>
-
-      <!-- TAB 4: QUALIFICATION RULES -->
-      <section id="tab-rules" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Configurable Qualification &amp; Promo Rules</h2>
-              <p class="subtext">Edit category minimums, promo codes, discount %, or scoring weights. Saving immediately re-scores existing leads.</p>
-            </div>
-            <button class="btn btn-primary" id="btn-save-rules">Save &amp; Re-Score</button>
-          </div>
-          <textarea id="rules-editor" class="code-editor" spellcheck="false"></textarea>
-          <div id="rules-save-msg" class="muted"></div>
-        </div>
-      </section>
-
-      <!-- TAB 5: ARCHITECTURE & SHARING -->
-      <section id="tab-architecture" class="tab-panel">
-        <div class="card">
-          <h2>VeloraCart Voice Commerce Architecture &amp; Sharing</h2>
-          <div class="arch-flow">
-            <div class="arch-node"><strong>1. Shopper Voice In</strong><span>Web Speech API (en-IN / ta-IN / hi-IN) + Consent Audio Recording</span></div>
-            <div class="arch-arrow">→</div>
-            <div class="arch-node"><strong>2. VAD &amp; Barge-In</strong><span>Silence Ladder (8s / 16s / 24s) + Interrupt stops TTS</span></div>
-            <div class="arch-arrow">→</div>
-            <div class="arch-node"><strong>3. Multilingual NLU</strong><span>Script/Tanglish/Hinglish + Smart Cart Offer &amp; Contradiction Engine</span></div>
-            <div class="arch-arrow">→</div>
-            <div class="arch-node"><strong>4. Rule Engine &amp; DB</strong><span>Promo Rules + SQLite / Browser Storage + Analytics Dashboard</span></div>
-          </div>
-          <div class="share-guide-grid">
-            <div class="subcard">
-              <h3>GitHub Pages Live Link (Zero Server Needed)</h3>
-              <p>Push to GitHub and set <strong>Settings → Pages → Source: GitHub Actions</strong>:</p>
-              <pre>https://haroon799.github.io/Ecommerce_Ai_agent/</pre>
-            </div>
-            <div class="subcard">
-              <h3>Run Full Python + SQLite Server Locally</h3>
-              <pre>python app.py
-# Run 18 automated tests:
+              <div class="skill-box">
+                <strong>Run Full Python + SQLite Server Locally</strong>
+                <pre>python app.py
 python tests/test_scenarios.py</pre>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
