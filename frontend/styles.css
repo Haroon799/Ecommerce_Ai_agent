@@ -47,10 +47,86 @@ body {
   grid-template-columns: 226px minmax(0, 1fr);
   box-shadow: 0 28px 65px rgba(24, 18, 8, 0.34);
   min-height: calc(100vh - 40px);
+  position: relative;
+}
+.mobile-nav-toggle {
+  display: none;
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid #3a3a3d;
+  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  place-items: center;
 }
 @media (max-width: 1020px) {
-  .showcase-stage { padding: 8px; }
-  .app-frame { grid-template-columns: 1fr; padding: 10px; }
+  .showcase-stage { padding: 6px; }
+  .app-frame {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: 6px 6px 6px 0;
+    border-radius: 16px;
+    min-height: calc(100vh - 12px);
+  }
+  .mobile-nav-toggle { display: grid; margin-left: 0; }
+  .sidebar {
+    padding: 10px 6px;
+    align-items: center;
+    overflow: hidden;
+  }
+  .sidebar-brand {
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 0 10px;
+  }
+  .brand-wordmark,
+  .nav-group-label,
+  .tab-btn span:not(.nav-ico),
+  .nav-action-btn span:not(.nav-ico),
+  .user-meta,
+  .btn-upgrade {
+    display: none;
+  }
+  .tab-btn, .nav-action-btn {
+    justify-content: center;
+    padding: 9px 6px;
+  }
+  .sidebar-footer { padding-top: 10px; }
+  .app-frame.nav-expanded .sidebar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 226px;
+    z-index: 50;
+    background: var(--bezel);
+    border-radius: 16px 0 0 16px;
+    padding: 16px 14px;
+    align-items: stretch;
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
+  }
+  .app-frame.nav-expanded .sidebar-brand { flex-direction: row; justify-content: space-between; padding: 2px 4px 14px; }
+  .app-frame.nav-expanded .brand-wordmark,
+  .app-frame.nav-expanded .nav-group-label,
+  .app-frame.nav-expanded .tab-btn span:not(.nav-ico),
+  .app-frame.nav-expanded .nav-action-btn span:not(.nav-ico),
+  .app-frame.nav-expanded .user-meta,
+  .app-frame.nav-expanded .btn-upgrade {
+    display: initial;
+  }
+  .app-frame.nav-expanded .tab-btn,
+  .app-frame.nav-expanded .nav-action-btn {
+    justify-content: flex-start;
+    padding: 8px 10px;
+  }
+  .kpi-card { padding: 12px 10px; }
+  .kpi-value { font-size: 1.15rem; }
+  .heatmap-section, .bento-cell, .studio-left, .studio-center, .studio-right { padding: 12px; }
+  .heatmap-grid { gap: 2px; }
+  .mini-split { grid-template-columns: 1fr; }
+  .studio-center { height: 560px; }
 }
 
 /* LEFT DARK SIDEBAR */

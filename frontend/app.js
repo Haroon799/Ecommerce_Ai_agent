@@ -50,7 +50,18 @@ function updateCallTimerLabel() {
 }
 
 document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  btn.addEventListener("click", () => {
+    switchTab(btn.dataset.tab);
+    document.querySelector(".app-frame")?.classList.remove("nav-expanded");
+  });
+});
+
+document.getElementById("btn-mobile-nav")?.addEventListener("click", () => {
+  document.querySelector(".app-frame")?.classList.toggle("nav-expanded");
+});
+
+document.querySelector(".canvas")?.addEventListener("click", () => {
+  document.querySelector(".app-frame")?.classList.remove("nav-expanded");
 });
 
 function switchTab(tabName) {
